@@ -41,6 +41,97 @@ class MainActivity : AppCompatActivity() {
     private var activityDestroyed = false
     private var pendingFcmToken: String? = null
 
+    // Open Facebook links in the official Facebook app only.
+    private fun openFacebookInApp(url: Uri): Boolean {
+        val facebookDeepLink = Uri.parse(
+            "fb://facewebmodal/f?href=${Uri.encode(url.toString())}"
+        )
+
+        val intents = listOf(
+            Intent(Intent.ACTION_VIEW, facebookDeepLink)
+                .setPackage("com.facebook.katana"),
+            Intent(Intent.ACTION_VIEW, url)
+                .setPackage("com.facebook.katana")
+        )
+
+        for (intent in intents) {
+            try {
+                startActivity(intent)
+                return true
+            } catch (e: Exception) {
+                Log.w(
+                    "TABIBK_FACEBOOK",
+                    "Facebook could not open this link",
+                    e
+                )
+            }
+        }
+
+        return false
+    }
+
+    // Handle links opened from the WebView.
+    private fun handleSupportUrl(url: Uri): Boolean {
+        val scheme = url.scheme?.lowercase() ?: return false
+        val host = url.host?.lowercase() ?: ""
+
+        val isWhatsApp =
+            host == "wa.me" ||
+            host == "api.whatsapp.com" ||
+            host == "web.whatsapp.com" ||
+            scheme == "whatsapp"
+
+        val isMessenger =
+            host == "m.me" ||
+            host == "messenger.com" ||
+            host == "www.messenger.com"
+
+        val isFacebook =
+            host == "facebook.com" ||
+            host.endsWith(".facebook.com") ||
+            host == "fb.watch" ||
+            host == "fb.me"
+
+        if (!isWhatsApp && !isMessenger && !isFacebook) {
+            return false
+        }
+
+        if (isFacebook) {
+            if (!openFacebookInApp(url)) {
+                android.widget.Toast.makeText(
+                    this,
+                    "تعذر فتح الرابط في تطبيق Facebook. تأكد من تثبيته.",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
+            return true
+        }
+
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, url))
+        } catch (e: Exception) {
+            Log.e(
+                "TABIBK_SUPPORT",
+                "Could not open support link: $url",
+                e
+            )
+
+            val message = if (isMessenger) {
+                "تعذر فتح Messenger. تحقق من تثبيته أو جرّب المتصفح."
+            } else {
+                "تعذر فتح واتساب. تحقق من تثبيته أو جرّب المتصفح."
+            }
+
+            android.widget.Toast.makeText(
+                this,
+                message,
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+        }
+
+        return true
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -117,111 +208,24 @@ class MainActivity : AppCompatActivity() {
         webView.webViewClient = object : WebViewClient() {
 
             
-override fun shouldOverrideUrlLoading(
-    view: WebView?,
-    request: android.webkit.WebResourceRequest?
-): Boolean {
-
-    val url = request?.url ?: return false
-    val scheme = url.scheme?.lowercase() ?: return false
-    val host = url.host?.lowercase() ?: ""
-
-    
-    val isWhatsApp =
-        host == "wa.me" ||
-        host == "api.whatsapp.com" ||
-        host == "web.whatsapp.com" ||
-        scheme == "whatsapp"
-
-    val isMessenger =
-        host == "m.me" ||
-        host == "messenger.com" ||
-        host == "www.messenger.com"
-
-val isFacebook =
-    host == "facebook.com" ||
-    host.endsWith(".facebook.com") ||
-    host == "fb.watch" ||
-    host == "fb.me"
-
-val isExternalSupportLink =
-    isWhatsApp || isMessenger || isFacebook
-
-    if (isExternalSupportLink) {
-
-        try {
-            if (isFacebook) {
-                // Open Facebook directly when the official app is installed.
-                val facebookIntent = Intent(
-                    Intent.ACTION_VIEW,
-                    url
-                ).apply {
-                    addCategory(Intent.CATEGORY_BROWSABLE)
-                    setPackage("com.facebook.katana")
-                }
-
-                try {
-                    startActivity(facebookIntent)
-                } catch (_: Exception) {
-                    // If Facebook cannot handle the link, try Chrome.
-                    val chromeIntent = Intent(
-                        Intent.ACTION_VIEW,
-                        url
-                    ).apply {
-                        addCategory(Intent.CATEGORY_BROWSABLE)
-                        setPackage("com.android.chrome")
-                    }
-
-                    try {
-                        startActivity(chromeIntent)
-                    } catch (_: Exception) {
-                        // Last fallback: any installed browser.
-                        val browserIntent = Intent(
-                            Intent.ACTION_VIEW,
-                            url
-                        ).apply {
-                            addCategory(Intent.CATEGORY_BROWSABLE)
-                        }
-                        startActivity(browserIntent)
-                    }
-                }
-            } else {
-                val intent = Intent(
-                    Intent.ACTION_VIEW,
-                    url
-                )
-                startActivity(intent)
+            override fun shouldOverrideUrlLoading(
+                view: WebView?,
+                request: android.webkit.WebResourceRequest?
+            ): Boolean {
+                val url = request?.url ?: return false
+                return handleSupportUrl(url)
             }
 
-        } catch (e: Exception) {
-            Log.e(
-                "TABIBK_SUPPORT",
-                "Could not open support link: $url",
-                e
-            )
+            @Deprecated("Deprecated in Java")
+            override fun shouldOverrideUrlLoading(
+                view: WebView?,
+                url: String?
+            ): Boolean {
+                val parsedUrl = url?.let { Uri.parse(it) } ?: return false
+                return handleSupportUrl(parsedUrl)
+            }
 
-            val message = when {
-    isFacebook -> "تعذر فتح Facebook. جرّب فتح الرابط في المتصفح."
-    isMessenger -> "تعذر فتح Messenger. جرّب فتح الرابط في المتصفح."
-    else -> "تعذر فتح واتساب. تحقق من تثبيته أو جرّب المتصفح."
-}
-
-            android.widget.Toast.makeText(
-                this@MainActivity,
-                message,
-                android.widget.Toast.LENGTH_LONG
-            ).show()
-        }
-
-        return true
-    }
-
-    return false
-}
-
-
-            
-override fun onPageFinished(
+            override fun onPageFinished(
     view: WebView?,
     url: String?
 ) {

@@ -212,17 +212,7 @@ function createEmptyDatabase() {
         appointments: [],
 
                 notifications: [],
-
-                patientAd: {
-            enabled: false,
-            imageData: "",
-            targetUrl: "",
-            title: "",
-            updatedAt: ""
-        },
-
-        patientAds: []
-    };
+            };
 }
 
 // ============================================================
@@ -318,51 +308,7 @@ database.adminNotifications =
     ) {
         database.supportMessages = [];
     }
- if (
- !database.patientAd ||
- typeof database.patientAd !== "object"||
-        Array.isArray(database.patientAd)
-    ) {
-        database.patientAd = {};
-    }
 
-    database.patientAd = {
-        enabled: database.patientAd.enabled === true,
-        imageData:
-            typeof database.patientAd.imageData === "string"
-                ? database.patientAd.imageData
-                : "",
-        targetUrl:
-            typeof database.patientAd.targetUrl === "string"
-                ? database.patientAd.targetUrl
-                : "",
-        title:
-            typeof database.patientAd.title === "string"
-                ? database.patientAd.title.slice(0, 120)
-                : "",
-        updatedAt:
-            typeof database.patientAd.updatedAt === "string"
-                ? database.patientAd.updatedAt
-                : ""
-    };
-    // --------------------------------------------------------
-    // Patient ads list - preserve existing single ad
-    // --------------------------------------------------------
-
-    if (!Array.isArray(database.patientAds)) {
-        database.patientAds = [];
-
-        if (database.patientAd.imageData) {
-            database.patientAds.push({
-                id: "legacy-patient-ad",
-                enabled: database.patientAd.enabled === true,
-                imageData: database.patientAd.imageData,
-                targetUrl: database.patientAd.targetUrl,
-                title: database.patientAd.title,
-                updatedAt: database.patientAd.updatedAt
-            });
-        }
-    }
     // --------------------------------------------------------
     // Wilayas
     // --------------------------------------------------------

@@ -648,7 +648,24 @@ splash.addView(logo, logoParams)
 
         super.onDestroy()
     }
+    // ============================================================
+    // RESUME WEBVIEW
+    // ============================================================
+    override fun onPause() {
+        if (::webView.isInitialized) {
+            webView.onPause()
+        }
 
+        super.onPause()
+    }
+    override fun onResume() {
+        super.onResume()
+
+        if (::webView.isInitialized && !activityDestroyed) {
+            webView.onResume()
+            webView.resumeTimers()
+        }
+    }
     // ============================================================
     // BACK BUTTON
     // ============================================================

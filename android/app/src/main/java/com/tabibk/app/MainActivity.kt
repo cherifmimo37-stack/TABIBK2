@@ -218,9 +218,7 @@ val isExternalSupportLink =
 
     return false
 }
-
-
-            
+           
 override fun onPageFinished(
     view: WebView?,
     url: String?
@@ -232,29 +230,26 @@ override fun onPageFinished(
     checkTabibkReady()
 }
 
-            @Deprecated("Deprecated in Java")
             override fun onReceivedError(
-                view: WebView?,
-                errorCode: Int,
-                description: String?,
-                failingUrl: String?
-            ) {
-                super.onReceivedError(
-                    view,
-                    errorCode,
-                    description,
-                    failingUrl
-                )
+    view: WebView?,
+    request: android.webkit.WebResourceRequest?,
+    error: android.webkit.WebResourceError?
+) {
+    super.onReceivedError(view, request, error)
 
-                webView.visibility = View.INVISIBLE
-                checkingPage = false
+    if (request?.isForMainFrame != true) {
+        return
+    }
 
-                webView.postDelayed({
-                    if (!activityDestroyed && !tabibkReady) {
-                        webView.reload()
-                    }
-                }, 2500)
-            }
+    webView.visibility = View.INVISIBLE
+    checkingPage = false
+
+    webView.postDelayed({
+        if (!activityDestroyed && !tabibkReady) {
+            webView.reload()
+        }
+    }, 2500)
+}
         }
 
         webView.webChromeClient = WebChromeClient()

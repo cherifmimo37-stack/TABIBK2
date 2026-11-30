@@ -1276,7 +1276,158 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 
 .doctor-info.show{
     display:flex !important;
-}    
+}  
+
+/* =========================================================
+   TABIBK — PATIENT ADVERTISING SPACE
+========================================================= */
+
+#patientAdsSection{
+    width:100%;
+    margin:18px 0 24px;
+    direction:rtl;
+}
+
+.patient-ads-heading{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    margin-bottom:12px;
+    color:var(--gold-2);
+    font-size:15px;
+    font-weight:800;
+}
+
+.patient-ads-heading i{
+    font-size:17px;
+}
+
+#patientAdsSlider{
+    width:100%;
+    min-height:145px;
+    position:relative;
+    overflow:hidden;
+    border:1px solid rgba(190,155,91,.35);
+    border-radius:16px;
+    background:#fff;
+    box-shadow:0 5px 18px rgba(35,20,50,.08);
+}
+
+.patient-ad-card{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding:12px;
+    min-height:145px;
+}
+
+.patient-ad-image{
+    width:36%;
+    max-width:155px;
+    height:120px;
+    object-fit:cover;
+    border-radius:12px;
+    flex-shrink:0;
+}
+
+.patient-ad-content{
+    flex:1;
+    min-width:0;
+}
+
+.patient-ad-content h3{
+    margin:0 0 7px;
+    color:#351044;
+    font-size:16px;
+    font-weight:800;
+}
+
+.patient-ad-content p{
+    margin:4px 0;
+    color:#555;
+    font-size:12px;
+    line-height:1.7;
+}
+
+.patient-ad-more{
+    display:inline-block;
+    margin-top:8px;
+    padding:7px 17px;
+    border:0;
+    border-radius:20px;
+    background:#351044;
+    color:#fff;
+    font-size:12px;
+    font-weight:700;
+    text-decoration:none;
+}
+
+@media(max-width:480px){ 
+    .patient-ad-card{
+        gap:10px;
+        padding:9px;
+    }
+
+    .patient-ad-image{
+        width:34%;
+        height:108px;
+    }
+
+    .patient-ad-content h3{
+        font-size:14px;
+    }
+
+    .patient-ad-content p{
+        font-size:11px;
+    }
+}   
+      
+
+/* =========================================================
+   PATIENT ADS — SLIDER CONTROLS
+========================================================= */
+
+.patient-ad-controls{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 14px 10px;
+}
+
+.patient-ad-controls > button{
+    width:30px;
+    height:30px;
+    border:1px solid rgba(190,155,91,.45);
+    border-radius:50%;
+    background:#351044;
+    color:#fff;
+    cursor:pointer;
+    font-size:13px;
+}
+
+.patient-ad-dots{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+}
+
+.patient-ad-dot{
+    width:8px;
+    height:8px;
+    padding:0;
+    border:0;
+    border-radius:50%;
+    background:#c9bfd0;
+    cursor:pointer;
+}
+
+.patient-ad-dot.active{
+    width:21px;
+    border-radius:10px;
+    background:#b89552;
+}
+
       
 </style>
 
@@ -1380,14 +1531,32 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 
         </button>
 
-    </div>
+       </div>
 
+
+    <!-- =================================================
+         TABIBK ADVERTISING SPACE
+         ================================================= -->
+
+    <section id="patientAdsSection">
+
+        <div class="patient-ads-heading">
+            <i class="fa-solid fa-bullhorn"></i>
+            <span>مساحة إشهارية</span>
+        </div>
+
+        <div id="patientAdsSlider">
+
+            <!-- سيتم إدراج الإعلانات هنا بواسطة JavaScript -->
+
+        </div>
+
+    </section>
 
 
     <!-- =================================================
          BOOKING SECTION
          ================================================= -->
-
     <section
         id="bookingSection">
 
@@ -5094,6 +5263,136 @@ window.addEventListener(
 
 // Prime the notification audio after the first user gesture.
 document.addEventListener("click",()=>{ prepareNotificationAudio(); },{once:true,passive:true});
+
+
+
+/* =====================================================
+   TABIBK — PATIENT ADS SLIDER
+===================================================== */
+
+(function () {
+
+    const ads = [
+        {
+            image: "/images/clinique-ada.jpg",
+            title: "Clinique ADA – مصحة ADA",
+            description: [
+                "مصحة طبية جراحية",
+                "Clinique médico-chirurgicale H24 – 7/7",
+                "ورقلة، الجزائر",
+                "الهاتف: +213 659 51 51 42",
+                "البريد: clinique.ada@gmail.com"
+            ],
+            link: "https://www.facebook.com/clinique.ADA"
+        },
+        {
+            image: "/images/tabibk-advertise.png",
+            title: "أعلن لدينا",
+            description: [
+                "اجعل نشاطك وخدماتك أقرب إلى مرضى تطبيق طبيبك"
+            ],
+            link: "https://m.me/1237620252778417"
+        }
+    ];
+
+    const slider = document.getElementById("patientAdsSlider");
+
+    if (!slider || !ads.length) return;
+
+    let current = 0;
+    let timer;
+
+    function renderAd() {
+
+        const ad = ads[current];
+
+        slider.innerHTML = `
+            <div class="patient-ad-card">
+
+                <img
+                    class="patient-ad-image"
+                    src="${ad.image}"
+                    alt="${ad.title}"
+                    loading="lazy"
+                >
+
+                <div class="patient-ad-content">
+
+                    <h3>${ad.title}</h3>
+
+                    ${ad.description.map(line =>
+                        `<p>${line}</p>`
+                    ).join("")}
+
+                    <a
+                        class="patient-ad-more"
+                        href="${ad.link}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        المزيد
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="patient-ad-controls">
+
+                <button type="button" id="patientAdPrev"
+                    aria-label="الإعلان السابق">❯</button>
+
+                <div class="patient-ad-dots">
+                    ${ads.map((_, index) => `
+                        <button
+                            type="button"
+                            class="patient-ad-dot ${index === current ? "active" : ""}"
+                            data-index="${index}"
+                            aria-label="الإعلان ${index + 1}">
+                        </button>
+                    `).join("")}
+                </div>
+
+                <button type="button" id="patientAdNext"
+                    aria-label="الإعلان التالي">❮</button>
+
+            </div>
+        `;
+
+        slider.querySelector("#patientAdPrev").onclick = () => {
+            showAd((current - 1 + ads.length) % ads.length);
+        };
+
+        slider.querySelector("#patientAdNext").onclick = () => {
+            showAd((current + 1) % ads.length);
+        };
+
+        slider.querySelectorAll(".patient-ad-dot").forEach(dot => {
+            dot.onclick = () => showAd(Number(dot.dataset.index));
+        });
+    }
+
+    function showAd(index) {
+        current = index;
+        renderAd();
+        startAutoPlay();
+    }
+
+    function startAutoPlay() {
+        clearInterval(timer);
+
+        if (ads.length > 1) {
+            timer = setInterval(() => {
+                showAd((current + 1) % ads.length);
+            }, 6000);
+        }
+    }
+
+    renderAd();
+    startAutoPlay();
+
+})();
+
       
 </script>
 

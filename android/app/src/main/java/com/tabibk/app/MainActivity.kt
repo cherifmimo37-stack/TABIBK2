@@ -150,18 +150,42 @@ val isExternalSupportLink =
     if (isExternalSupportLink) {
 
         try {
-if (isFacebook) {
+            if (isFacebook) {
+                // Open Facebook directly when the official app is installed.
+                val facebookIntent = Intent(
+                    Intent.ACTION_VIEW,
+                    url
+                ).apply {
+                    addCategory(Intent.CATEGORY_BROWSABLE)
+                    setPackage("com.facebook.katana")
+                }
 
-    val facebookIntent = Intent(
-        Intent.ACTION_VIEW,
-        url
-    ).apply {
-        addCategory(Intent.CATEGORY_BROWSABLE)
-    }
+                try {
+                    startActivity(facebookIntent)
+                } catch (_: Exception) {
+                    // If Facebook cannot handle the link, try Chrome.
+                    val chromeIntent = Intent(
+                        Intent.ACTION_VIEW,
+                        url
+                    ).apply {
+                        addCategory(Intent.CATEGORY_BROWSABLE)
+                        setPackage("com.android.chrome")
+                    }
 
-    startActivity(facebookIntent)
-
-}
+                    try {
+                        startActivity(chromeIntent)
+                    } catch (_: Exception) {
+                        // Last fallback: any installed browser.
+                        val browserIntent = Intent(
+                            Intent.ACTION_VIEW,
+                            url
+                        ).apply {
+                            addCategory(Intent.CATEGORY_BROWSABLE)
+                        }
+                        startActivity(browserIntent)
+                    }
+                }
+            } else {
                 val intent = Intent(
                     Intent.ACTION_VIEW,
                     url

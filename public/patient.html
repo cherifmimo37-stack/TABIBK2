@@ -1411,11 +1411,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
             @keyframes doctorAdsLivePulse{0%,100%{opacity:1;box-shadow:0 0 0 3px rgba(237,35,56,.13),0 0 9px rgba(237,35,56,.55)}50%{opacity:.55;box-shadow:0 0 0 5px rgba(237,35,56,.08),0 0 15px rgba(237,35,56,.8)}}
             .doctor-ads-marquee{direction:rtl;overflow:hidden;position:relative;width:100%;height:132px;background:linear-gradient(135deg,rgba(53,16,68,.94),rgba(91,29,116,.9));border-top:4px solid #e2bd59;border-bottom:4px solid #e2bd59;border-left:0;border-right:0;border-radius:16px;box-shadow:0 12px 30px rgba(53,16,68,.18),inset 0 1px 0 rgba(255,255,255,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;touch-action:pan-y;outline:none;isolation:isolate}
             .doctor-ads-marquee:focus-visible{outline:2px solid rgba(116,65,141,.28);outline-offset:3px;border-radius:14px}
-            .doctor-ads-marquee-track{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:0;padding:0;animation:doctorAdsMoveDown 15s cubic-bezier(.4,0,.2,1) infinite;will-change:transform}
+            .doctor-ads-marquee-track{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:0;padding:0;animation:doctorAdsMoveDown 14s cubic-bezier(.4,0,.2,1) infinite;will-change:transform}
             .doctor-ads-marquee.is-paused .doctor-ads-marquee-track{animation-play-state:paused}
-            .doctor-ads-marquee-item{direction:rtl;display:flex;align-items:center;gap:12px;width:100%;min-height:112px;box-sizing:border-box;padding:14px 16px;background:transparent;border:0;border-radius:12px;white-space:normal;box-shadow:none}
+            .doctor-ads-marquee-item{direction:rtl;display:flex;align-items:center;gap:12px;width:100%;min-height:112px;box-sizing:border-box;padding:14px 94px 14px 16px;background:transparent;border:0;border-radius:12px;white-space:normal;box-shadow:none;position:relative}
             .doctor-ads-marquee-item-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,rgba(226,189,89,.28),rgba(116,65,141,.52));border:1px solid rgba(226,189,89,.62);color:#ffe8a3;font-size:22px;box-shadow:0 5px 16px rgba(12,3,20,.18),inset 0 1px 0 rgba(255,255,255,.16)}
-            .doctor-ads-marquee-copy{min-width:0}
+            .doctor-ads-marquee-copy{min-width:0;flex:1}\n            .doctor-ads-important{position:absolute;left:13px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;background:linear-gradient(145deg,rgba(14,132,82,.24),rgba(10,101,67,.38));border:1px solid rgba(116,232,174,.55);color:#a9f5c9;font-family:"Cairo",sans-serif;font-size:11px;font-weight:800;line-height:1;white-space:nowrap;box-shadow:0 5px 14px rgba(3,28,19,.20),inset 0 1px 0 rgba(255,255,255,.12)}\n            .doctor-ads-important-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#32e58a;box-shadow:0 0 0 3px rgba(50,229,138,.14),0 0 10px rgba(50,229,138,.85);animation:doctorAdsImportantPulse 1.15s ease-in-out infinite}\n            @keyframes doctorAdsImportantPulse{0%,100%{opacity:1;box-shadow:0 0 0 3px rgba(50,229,138,.14),0 0 9px rgba(50,229,138,.75)}50%{opacity:.48;box-shadow:0 0 0 5px rgba(50,229,138,.08),0 0 15px rgba(50,229,138,.95)}}
             .doctor-ads-marquee-doctor{display:inline-block;width:fit-content;max-width:100%;padding:3px 10px;border-radius:8px;background:rgba(226,189,89,.18);border:1px solid rgba(226,189,89,.58);color:#f6dc91;font-size:12px;font-weight:600;line-height:1.6;letter-spacing:-.15px}
             .doctor-ads-marquee-title{display:block;margin-top:5px;color:#ffe09a;font-family:"Cairo",sans-serif;font-size:14px;font-weight:700;line-height:1.65;letter-spacing:-.15px;text-shadow:0 1px 10px rgba(226,189,89,.12)}
             .doctor-ads-marquee-description{display:block;margin-top:2px;color:rgba(255,250,255,.94);font-size:12px;font-weight:400;line-height:1.7;letter-spacing:-.05px}
@@ -1427,7 +1427,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
             <div class="doctor-ads-marquee-heading">
                 <span class="doctor-ads-medical-icon" role="img" aria-label="طبيبة تعلن"><span aria-hidden="true">👩‍⚕️</span></span>
                 <div><h2>إعلانات الأطباء</h2><p>آخر الإعلانات الطبية المعتمدة</p></div>
-                <span class="doctor-ads-live-label"><span class="doctor-ads-live-dot" aria-hidden="true"></span>مباشر</span>
+                
             </div>
             <div id="doctorAdsMarquee" class="doctor-ads-marquee" role="button" tabindex="0" aria-label="شريط إعلانات الأطباء. اضغط لإيقاف الحركة أو استئنافها." aria-pressed="false">
                 <div id="doctorAdsPublicList" class="doctor-ads-marquee-track"></div>
@@ -5110,7 +5110,7 @@ async function loadPatientDoctorAds() {
             description.className="doctor-ads-marquee-description";
             description.textContent=ad.description||"";
             copy.append(doctor,title,description);
-            item.append(icon,copy);
+            const important=document.createElement("span");\n            important.className="doctor-ads-important";\n            important.setAttribute("aria-label","هام");\n            const importantDot=document.createElement("span");\n            importantDot.className="doctor-ads-important-dot";\n            importantDot.setAttribute("aria-hidden","true");\n            important.append(importantDot,document.createTextNode("هام"));\n            item.append(icon,copy,important);
             return item;
         };
         ads.forEach(ad=>list.append(makeItem(ad)));

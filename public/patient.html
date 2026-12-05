@@ -1409,24 +1409,24 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
             .doctor-ads-live-label{margin-inline-start:auto;display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:20px;background:#fff1f1;border:1px solid #ffd0d0;color:#d51f32;font-size:11px;font-weight:900;box-shadow:0 3px 12px rgba(213,31,50,.08)}
             .doctor-ads-live-dot{width:8px;height:8px;border-radius:50%;background:#ed2338;box-shadow:0 0 0 3px rgba(237,35,56,.13),0 0 10px rgba(237,35,56,.7);animation:doctorAdsLivePulse 1.35s ease-in-out infinite}
             @keyframes doctorAdsLivePulse{0%,100%{opacity:1;box-shadow:0 0 0 3px rgba(237,35,56,.13),0 0 9px rgba(237,35,56,.55)}50%{opacity:.55;box-shadow:0 0 0 5px rgba(237,35,56,.08),0 0 15px rgba(237,35,56,.8)}}
-            .doctor-ads-marquee{direction:rtl;overflow:hidden;position:relative;width:100%;height:158px;background:linear-gradient(135deg,rgba(53,16,68,.94),rgba(91,29,116,.9));border:4px solid #e2bd59;border-top-width:4px;border-bottom-width:4px;border-radius:18px;box-shadow:0 12px 30px rgba(53,16,68,.18),inset 0 1px 0 rgba(255,255,255,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;touch-action:pan-y;outline:none;isolation:isolate}
+            .doctor-ads-marquee{direction:rtl;overflow:hidden;position:relative;width:100%;height:146px;background:radial-gradient(ellipse at 12% 8%,rgba(233,196,93,.20),transparent 38%),radial-gradient(ellipse at 88% 100%,rgba(150,83,177,.28),transparent 42%),linear-gradient(125deg,#1d0829 0%,#351044 48%,#55206b 100%);border:3px solid #d9b653;border-top-width:3px;border-bottom-width:3px;border-radius:17px;box-shadow:0 14px 34px rgba(33,8,45,.25),inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(233,196,93,.14);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);cursor:pointer;touch-action:pan-y;outline:none;isolation:isolate}
             .doctor-ads-marquee:focus-visible{outline:2px solid rgba(116,65,141,.28);outline-offset:3px;border-radius:14px}
             .doctor-ads-marquee-track{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:0;padding:0;animation:doctorAdsMoveDown 15s linear infinite;will-change:transform}
             .doctor-ads-marquee.is-paused .doctor-ads-marquee-track{animation-play-state:paused}
-            .doctor-ads-marquee-item{direction:rtl;display:flex;align-items:flex-start;gap:9px;width:100%;min-height:150px;box-sizing:border-box;padding:13px 15px 13px 68px;background:transparent;border:0;border-radius:12px;white-space:normal;box-shadow:none;position:relative}
+            .doctor-ads-marquee-item{direction:rtl;display:flex;align-items:flex-start;gap:9px;width:100%;min-height:138px;box-sizing:border-box;padding:10px 14px 10px 68px;background:transparent;border:0;border-radius:12px;white-space:normal;box-shadow:none;position:relative}
             .doctor-ads-marquee-item-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,rgba(226,189,89,.28),rgba(116,65,141,.52));border:1px solid rgba(226,189,89,.62);color:#ffe8a3;font-size:22px;box-shadow:0 5px 16px rgba(12,3,20,.18),inset 0 1px 0 rgba(255,255,255,.16)}
-            .doctor-ads-marquee-copy{min-width:0;flex:1 1 auto;width:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:2px;overflow-wrap:break-word;word-break:normal}
+            .doctor-ads-marquee-copy{min-width:0;flex:1 1 auto;width:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:1px;overflow-wrap:break-word;word-break:normal}
             .doctor-ads-important{position:absolute;left:16px;top:10px;z-index:3;display:inline-flex;align-items:center;gap:6px;padding:0;border:0;border-radius:0;background:transparent;color:#a9f5c9;font-family:"Cairo",sans-serif;font-size:11px;font-weight:800;line-height:1;white-space:nowrap;box-shadow:none;pointer-events:none}
             .doctor-ads-important-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#32e58a;box-shadow:0 0 0 3px rgba(50,229,138,.14),0 0 10px rgba(50,229,138,.85);animation:doctorAdsImportantPulse 1.15s ease-in-out infinite}
             @keyframes doctorAdsImportantPulse{0%,100%{opacity:1;box-shadow:0 0 0 3px rgba(50,229,138,.14),0 0 9px rgba(50,229,138,.75)}50%{opacity:.48;box-shadow:0 0 0 5px rgba(50,229,138,.08),0 0 15px rgba(50,229,138,.95)}}
-            .doctor-ads-marquee-doctor{display:block;width:100%;max-width:100%;padding:0;border:0;border-radius:0;background:transparent;color:#ffe5a0;font-family:"Cairo",sans-serif;font-size:14px;font-weight:700;line-height:1.55;letter-spacing:0;white-space:normal;overflow-wrap:anywhere;text-shadow:0 1px 8px rgba(226,189,89,.16)}
-            .doctor-ads-marquee-specialty{display:block;width:fit-content;max-width:100%;margin:0 0 3px;padding:0;border:0;border-radius:0;background:transparent;color:#eadcf2;font-family:"Cairo",sans-serif;font-size:10px;font-weight:600;line-height:1.6;white-space:normal;overflow-wrap:anywhere}
-            .doctor-ads-marquee-title{display:block;width:100%;color:#ffe09a;font-family:"Cairo",sans-serif;font-size:14px;font-weight:700;line-height:1.75;letter-spacing:0;white-space:normal;overflow-wrap:break-word;text-shadow:0 1px 10px rgba(226,189,89,.12)}
+            .doctor-ads-marquee-doctor{display:block;width:100%;max-width:100%;padding:0;border:0;border-radius:0;background:transparent;color:#f5dfaa;font-family:"Cairo",sans-serif;font-size:12px;font-weight:700;line-height:1.35;letter-spacing:0;white-space:normal;overflow-wrap:anywhere;text-shadow:0 1px 8px rgba(226,189,89,.18)}
+            .doctor-ads-marquee-specialty{display:none}
+            .doctor-ads-marquee-title{display:block;width:100%;margin:0;color:#ffe09a;font-family:"Cairo",sans-serif;font-size:14px;font-weight:700;line-height:1.5;letter-spacing:0;white-space:normal;overflow-wrap:break-word;text-shadow:0 1px 10px rgba(226,189,89,.16)}
             .doctor-ads-marquee-description{display:block;width:100%;color:rgba(255,250,255,.94);font-size:12px;font-weight:400;line-height:1.75;letter-spacing:0;white-space:normal;overflow-wrap:break-word}
-            .doctor-ads-marquee-message{display:block;width:100%;max-width:100%;margin-top:3px;text-align:right;white-space:normal;overflow-wrap:break-word;word-break:normal;line-height:1.75}
+            .doctor-ads-marquee-message{display:block;width:100%;max-width:100%;margin-top:1px;text-align:right;white-space:normal;overflow-wrap:break-word;word-break:normal;line-height:1.55}
             .doctor-ads-marquee-hint{margin:6px 2px 0;text-align:center;color:#8a7b91;font-size:10px}
             @keyframes doctorAdsMoveDown{0%,18%{transform:translateY(-50%)}82%,100%{transform:translateY(0)}}
-            @media(prefers-reduced-motion:reduce){.doctor-ads-marquee{height:auto;max-height:360px;overflow:auto}.doctor-ads-marquee-track{animation:none;transform:none}.doctor-ads-marquee-item{min-height:150px}}
+            @media(prefers-reduced-motion:reduce){.doctor-ads-marquee{height:auto;max-height:360px;overflow:auto}.doctor-ads-marquee-track{animation:none;transform:none}.doctor-ads-marquee-item{min-height:138px}}
         </style>
         <section id="doctorAdsPublicSection" aria-label="إعلانات الأطباء" style="display:none;margin:16px 0 22px;">
             <div class="doctor-ads-marquee-heading">
@@ -5109,9 +5109,8 @@ async function loadPatientDoctorAds() {
             doctor.className="doctor-ads-marquee-doctor";
             const doctorName=String(ad.doctor?.name||"طبيب").replace(/^(?:الدكتور|دكتور|د\.)\s*/,"");
             doctor.textContent="د. "+doctorName;
-            const specialty=document.createElement("span");
-            specialty.className="doctor-ads-marquee-specialty";
-            specialty.textContent=String(ad.doctor?.specialty||ad.doctor?.speciality||ad.doctor?.specialization||"طبيب عام").trim();
+            const specialtyText=String(ad.doctor?.specialty||ad.doctor?.speciality||ad.doctor?.specialization||"طبيب عام").trim();
+            doctor.textContent+=" — "+specialtyText;
             const title=document.createElement("strong");
             title.className="doctor-ads-marquee-title";
             title.textContent=ad.title||"إعلان طبي";
@@ -5121,7 +5120,7 @@ async function loadPatientDoctorAds() {
             description.className="doctor-ads-marquee-description";
             description.textContent=ad.description ? " — "+ad.description : "";
             message.append(title,description);
-            copy.append(doctor,specialty,message);
+            copy.append(doctor,message);
             item.append(icon,copy);
             return item;
         };

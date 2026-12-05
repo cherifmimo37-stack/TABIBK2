@@ -1402,24 +1402,28 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
         </div>
 
         <style>
-            .doctor-ads-marquee-heading{display:flex;align-items:center;gap:11px;margin:0 0 10px}
-            .doctor-ads-medical-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;color:#63318a;background:#f6effa;border:1px solid #e5d5ee;font-size:19px}
-            .doctor-ads-marquee-heading h2{margin:0;color:#49205f;font-size:17px;font-weight:900}
+            .doctor-ads-marquee-heading{display:flex;align-items:center;gap:12px;margin:0 0 11px;padding:0 2px}
+            .doctor-ads-medical-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:15px;color:#fff;background:linear-gradient(145deg,#6e3290,#351044);border:1px solid rgba(109,35,137,.16);box-shadow:0 7px 18px rgba(73,32,95,.16);font-size:19px}
+            .doctor-ads-marquee-heading h2{margin:0;color:#49205f;font-size:17px;font-weight:900;letter-spacing:-.2px}
             .doctor-ads-marquee-heading p{margin:3px 0 0;color:#81758a;font-size:11px}
-            .doctor-ads-live-label{margin-inline-start:auto;padding:5px 10px;border-radius:20px;background:#fff9e9;border:1px solid #e7cb82;color:#89651b;font-size:10px;font-weight:900}
-            .doctor-ads-marquee{direction:ltr;overflow:hidden;position:relative;width:100%;background:#fff;border:1.5px solid #74418d;border-radius:16px;box-shadow:0 4px 15px rgba(64,31,82,.07);cursor:pointer;touch-action:pan-y;outline:none}
-            .doctor-ads-marquee:focus-visible{box-shadow:0 0 0 3px rgba(116,65,141,.2)}
-            .doctor-ads-marquee-track{display:flex;align-items:stretch;width:max-content;gap:12px;padding:10px 12px;animation:doctorAdsMoveLTR 58s linear infinite;will-change:transform}
+            .doctor-ads-live-label{margin-inline-start:auto;display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:20px;background:#fff1f2;border:1px solid #fecdd3;color:#d21f36;font-size:10px;font-weight:900;box-shadow:0 3px 10px rgba(220,38,58,.07)}
+            .doctor-ads-live-label::before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#ef233c;box-shadow:0 0 0 0 rgba(239,35,60,.48);animation:doctorAdsLivePulse 1.45s ease-out infinite}
+            @keyframes doctorAdsLivePulse{0%{box-shadow:0 0 0 0 rgba(239,35,60,.48)}70%{box-shadow:0 0 0 7px rgba(239,35,60,0)}100%{box-shadow:0 0 0 0 rgba(239,35,60,0)}}
+            .doctor-ads-marquee{direction:ltr;overflow:hidden;position:relative;width:100%;background:linear-gradient(135deg,#fff 0%,#fdfaff 100%);border:1.5px solid #70408a;border-radius:18px;box-shadow:0 8px 24px rgba(64,31,82,.09);cursor:pointer;touch-action:pan-y;outline:none}
+            .doctor-ads-marquee::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,rgba(255,255,255,.22),transparent 12%,transparent 88%,rgba(255,255,255,.22))}
+            .doctor-ads-marquee:focus-visible{box-shadow:0 0 0 3px rgba(116,65,141,.2),0 8px 24px rgba(64,31,82,.09)}
+            .doctor-ads-marquee-track{display:flex;align-items:stretch;width:max-content;gap:13px;padding:11px 13px;animation:doctorAdsMoveLTR 46s linear infinite;will-change:transform}
             .doctor-ads-marquee.is-paused .doctor-ads-marquee-track{animation-play-state:paused}
-            .doctor-ads-marquee-item{direction:rtl;display:flex;align-items:center;gap:10px;min-width:260px;max-width:340px;padding:10px 14px;background:#fff;border:1px solid #eadff0;border-inline-start:4px solid #d2ad56;border-radius:12px;white-space:normal}
-            .doctor-ads-marquee-item-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#f7f0fa;color:#74418d;font-size:15px}
+            .doctor-ads-marquee-item{direction:rtl;display:flex;align-items:center;gap:11px;min-width:270px;max-width:350px;padding:12px 15px;background:#fff;border:1px solid #e5d9ed;border-radius:14px;box-shadow:0 4px 13px rgba(53,16,68,.055);white-space:normal}
+            .doctor-ads-marquee-item-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#f4eafa,#fff);color:#63318a;border:1px solid #e7d9ef;box-shadow:inset 0 1px 0 #fff}
+            .doctor-ads-marquee-item-icon svg{display:block;width:27px;height:27px}
             .doctor-ads-marquee-copy{min-width:0}
-            .doctor-ads-marquee-doctor{display:block;color:#75418d;font-size:12px;font-weight:900;line-height:1.5}
-            .doctor-ads-marquee-title{display:block;margin-top:2px;color:#9a7429;font-size:14px;font-weight:900;line-height:1.6}
-            .doctor-ads-marquee-description{display:block;margin-top:2px;color:#51485a;font-size:12px;font-weight:700;line-height:1.6}
-            .doctor-ads-marquee-hint{margin:6px 2px 0;text-align:center;color:#8a7b91;font-size:10px}
+            .doctor-ads-marquee-doctor{display:block;color:#63318a;font-size:12px;font-weight:900;line-height:1.5}
+            .doctor-ads-marquee-title{display:block;margin-top:3px;color:#987022;font-size:14px;font-weight:900;line-height:1.6}
+            .doctor-ads-marquee-description{display:block;margin-top:3px;color:#51485a;font-size:12px;font-weight:700;line-height:1.65}
+            .doctor-ads-marquee-hint{margin:7px 2px 0;text-align:center;color:#8a7b91;font-size:10px}
             @keyframes doctorAdsMoveLTR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-            @media(prefers-reduced-motion:reduce){.doctor-ads-marquee-track{animation:none;transform:none}}
+            @media(prefers-reduced-motion:reduce){.doctor-ads-marquee-track{animation:none;transform:none}.doctor-ads-live-label::before{animation:none}}
         </style>
         <section id="doctorAdsPublicSection" aria-label="إعلانات الأطباء" style="display:none;margin:16px 0 22px;">
             <div class="doctor-ads-marquee-heading">
@@ -5093,7 +5097,7 @@ async function loadPatientDoctorAds() {
             item.className="doctor-ads-marquee-item";
             const icon=document.createElement("span");
             icon.className="doctor-ads-marquee-item-icon";
-            icon.innerHTML='<i class="fa-solid fa-stethoscope" aria-hidden="true"></i>';
+            icon.innerHTML='<svg viewBox="0 0 48 48" role="img" aria-label="رمز طبي" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="tabibkMedicalMark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b55a8"/><stop offset="1" stop-color="#4b176d"/></linearGradient></defs><path d="M24 4.5 39.5 10v12.2c0 10-6.2 17.1-15.5 21.3C14.7 39.3 8.5 32.2 8.5 22.2V10L24 4.5Z" fill="url(#tabibkMedicalMark)" opacity=".12"/><path d="M24 8v32M8 24h32" stroke="url(#tabibkMedicalMark)" stroke-width="7" stroke-linecap="round"/><path d="M24 8v32M8 24h32" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/></svg>';
             const copy=document.createElement("div");
             copy.className="doctor-ads-marquee-copy";
             const doctor=document.createElement("strong");

@@ -211,8 +211,10 @@ function createEmptyDatabase() {
 
         appointments: [],
 
-                notifications: [],
-            };
+        notifications: [],
+
+        doctorAds: []
+    };
 }
 
 // ============================================================
@@ -260,6 +262,28 @@ function normalizeDatabase(database) {
     ) {
         database.notifications = [];
     }
+
+    if (!Array.isArray(database.doctorAds)) {
+        database.doctorAds = [];
+    }
+
+    database.doctorAds = database.doctorAds
+        .filter(ad => ad && typeof ad === "object")
+        .map((ad, index) => ({
+            ...ad,
+            id: String(ad.id || crypto.randomBytes(12).toString("hex")),
+            doctorId: Number(ad.doctorId) || 0,
+            title: String(ad.title || "").trim().slice(0, 100),
+            description: String(ad.description || "").trim().slice(0, 1000),
+            imageUrl: String(ad.imageUrl || "").trim().slice(0, 2000),
+            startDate: String(ad.startDate || ""),
+            endDate: String(ad.endDate || ""),
+            status: ["pending", "approved", "rejected", "paused"].includes(ad.status)
+                ? ad.status
+                : "pending",
+            createdAt: String(ad.createdAt || new Date().toISOString()),
+            updatedAt: String(ad.updatedAt || ad.createdAt || new Date().toISOString())
+        }));
 
     // --------------------------------------------------------
 // Admin notifications
@@ -1738,6 +1762,54 @@ app.get(
 
 
 // ============================================================
+// PUBLIC - APPROVED DOCTOR ADS
+// ============================================================
+
+app.get("/api/doctor-ads", (req, res) => {
+    const database = readDatabase();
+    const today = new Date().toISOString().slice(0, 10);
+
+    const ads = database.doctorAds
+        .filter(ad => {
+            const doctor = database.doctors.find(
+                item => Number(item.id) === Number(ad.doctorId)
+            );
+
+            return (
+                ad.status === "approved" &&
+                ad.startDate <= today &&
+                ad.endDate >= today &&
+                doctor &&
+                doctor.active !== false
+            );
+        })
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .map(ad => {
+            const doctor = database.doctors.find(
+                item => Number(item.id) === Number(ad.doctorId)
+            );
+
+            return {
+                id: ad.id,
+                title: ad.title,
+                description: ad.description,
+                imageUrl: ad.imageUrl,
+                startDate: ad.startDate,
+                endDate: ad.endDate,
+                doctor: {
+                    id: doctor.id,
+                    name: doctor.name,
+                    specialty: doctor.specialty,
+                    wilaya: doctor.wilaya,
+                    municipality: doctor.municipality
+                }
+            };
+        });
+
+    return res.json({ success: true, ads });
+});
+
+// ============================================================
 // PUBLIC - ALL DOCTORS
 // ============================================================
 
@@ -3152,6 +3224,240 @@ app.put(
         }
     }
 );
+
+// ============================================================
+// DOCTOR ADS - OWN ADS
+// ============================================================
+
+app.get("/api/doctor/ads", checkDoctorAuth, (req, res) => {
+    const database = readDatabase();
+    const ads = database.doctorAds
+        .filter(ad => Number(ad.doctorId) === Number(req.doctor.id))
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    return res.json({ success: true, ads });
+});
+
+app.post("/api/doctor/ads", checkDoctorAuth, async (req, res) => {
+    try {
+        const title = String(req.body?.title || "").trim();
+        const description = String(req.body?.description || "").trim();
+        const imageUrl = String(req.body?.imageUrl || "").trim();
+        const startDate = String(req.body?.startDate || "");
+        const endDate = String(req.body?.endDate || "");
+        const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+        if (!title || title.length > 100 || !description || description.length > 1000) {
+            return res.status(400).json({
+                success: false,
+                message: "أدخل عنوانًا لا يتجاوز 100 حرف ووصفًا لا يتجاوز 1000 حرف"
+            });
+        }
+
+        if (
+            !datePattern.test(startDate) ||
+            !datePattern.test(endDate) ||
+            startDate > endDate
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "حدد تاريخ بداية ونهاية صحيحين للإعلان"
+            });
+        }
+
+        if (imageUrl) {
+            try {
+                const parsedImageUrl = new URL(imageUrl);
+                if (!["http:", "https:"].includes(parsedImageUrl.protocol)) {
+                    throw new Error("Unsupported protocol");
+                }
+            } catch {
+                return res.status(400).json({
+                    success: false,
+                    message: "رابط الصورة غير صحيح"
+                });
+            }
+        }
+
+        const database = readDatabase();
+        const ad = {
+            id: crypto.randomBytes(12).toString("hex"),
+            doctorId: Number(req.doctor.id),
+            title,
+            description,
+            imageUrl,
+            startDate,
+            endDate,
+            status: "pending",
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+        };
+
+        database.doctorAds.push(ad);
+        const saveResult = await saveDatabase(database);
+
+        if (saveResult === false) {
+            return res.status(500).json({
+                success: false,
+                message: "تعذر حفظ الإعلان. حاول مجددًا."
+            });
+        }
+
+        return res.status(201).json({
+            success: true,
+            message: "تم إرسال الإعلان إلى الإدارة للمراجعة",
+            ad
+        });
+    } catch (error) {
+        console.error("Create doctor ad error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "حدث خطأ أثناء إنشاء الإعلان"
+        });
+    }
+});
+
+app.put("/api/doctor/ads/:id", checkDoctorAuth, async (req, res) => {
+    try {
+        const database = readDatabase();
+        const ad = database.doctorAds.find(item =>
+            String(item.id) === String(req.params.id) &&
+            Number(item.doctorId) === Number(req.doctor.id)
+        );
+
+        if (!ad) {
+            return res.status(404).json({
+                success: false,
+                message: "الإعلان غير موجود"
+            });
+        }
+
+        const title = String(req.body?.title || "").trim();
+        const description = String(req.body?.description || "").trim();
+        const imageUrl = String(req.body?.imageUrl || "").trim();
+        const startDate = String(req.body?.startDate || "");
+        const endDate = String(req.body?.endDate || "");
+        const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+        if (
+            !title || title.length > 100 ||
+            !description || description.length > 1000 ||
+            !datePattern.test(startDate) ||
+            !datePattern.test(endDate) ||
+            startDate > endDate
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "تحقق من العنوان والوصف وتواريخ الإعلان"
+            });
+        }
+
+        if (imageUrl) {
+            try {
+                const parsedImageUrl = new URL(imageUrl);
+                if (!["http:", "https:"].includes(parsedImageUrl.protocol)) {
+                    throw new Error("Unsupported protocol");
+                }
+            } catch {
+                return res.status(400).json({
+                    success: false,
+                    message: "رابط الصورة غير صحيح"
+                });
+            }
+        }
+
+        ad.title = title;
+        ad.description = description;
+        ad.imageUrl = imageUrl;
+        ad.startDate = startDate;
+        ad.endDate = endDate;
+        ad.status = "pending";
+        ad.updatedAt = new Date().toISOString();
+
+        const saveResult = await saveDatabase(database);
+        if (saveResult === false) {
+            return res.status(500).json({
+                success: false,
+                message: "تعذر حفظ التعديلات"
+            });
+        }
+
+        return res.json({
+            success: true,
+            message: "تم تحديث الإعلان وإرساله للمراجعة من جديد",
+            ad
+        });
+    } catch (error) {
+        console.error("Update doctor ad error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "حدث خطأ أثناء تعديل الإعلان"
+        });
+    }
+});
+
+app.patch("/api/doctor/ads/:id/status", checkDoctorAuth, async (req, res) => {
+    const status = String(req.body?.status || "");
+    if (!["paused"].includes(status)) {
+        return res.status(400).json({
+            success: false,
+            message: "الحالة المطلوبة غير مسموحة"
+        });
+    }
+
+    const database = readDatabase();
+    const ad = database.doctorAds.find(item =>
+        String(item.id) === String(req.params.id) &&
+        Number(item.doctorId) === Number(req.doctor.id)
+    );
+
+    if (!ad) {
+        return res.status(404).json({
+            success: false,
+            message: "الإعلان غير موجود"
+        });
+    }
+
+    ad.status = "paused";
+    ad.updatedAt = new Date().toISOString();
+    const saveResult = await saveDatabase(database);
+
+    if (saveResult === false) {
+        return res.status(500).json({
+            success: false,
+            message: "تعذر تحديث حالة الإعلان"
+        });
+    }
+
+    return res.json({ success: true, ad });
+});
+
+app.delete("/api/doctor/ads/:id", checkDoctorAuth, async (req, res) => {
+    const database = readDatabase();
+    const index = database.doctorAds.findIndex(item =>
+        String(item.id) === String(req.params.id) &&
+        Number(item.doctorId) === Number(req.doctor.id)
+    );
+
+    if (index === -1) {
+        return res.status(404).json({
+            success: false,
+            message: "الإعلان غير موجود"
+        });
+    }
+
+    database.doctorAds.splice(index, 1);
+    const saveResult = await saveDatabase(database);
+
+    if (saveResult === false) {
+        return res.status(500).json({
+            success: false,
+            message: "تعذر حذف الإعلان"
+        });
+    }
+
+    return res.json({ success: true, message: "تم حذف الإعلان" });
+});
 
 // ============================================================
 // DOCTOR NOTIFICATIONS - GET
@@ -6105,6 +6411,68 @@ app.post(
     }
 );
 
+
+// ============================================================
+// ADMIN - DOCTOR ADS MODERATION
+// ============================================================
+
+app.get("/api/admin/doctor-ads", checkAdminKey, (req, res) => {
+    const database = readDatabase();
+    const ads = database.doctorAds
+        .map(ad => {
+            const doctor = database.doctors.find(
+                item => Number(item.id) === Number(ad.doctorId)
+            );
+
+            return {
+                ...ad,
+                doctorName: doctor?.name || "طبيب غير موجود",
+                doctorSpecialty: doctor?.specialty || ""
+            };
+        })
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    return res.json({ success: true, ads });
+});
+
+app.patch("/api/admin/doctor-ads/:id", checkAdminKey, async (req, res) => {
+    const status = String(req.body?.status || "");
+    if (!["approved", "rejected"].includes(status)) {
+        return res.status(400).json({
+            success: false,
+            message: "حالة المراجعة غير صحيحة"
+        });
+    }
+
+    const database = readDatabase();
+    const ad = database.doctorAds.find(
+        item => String(item.id) === String(req.params.id)
+    );
+
+    if (!ad) {
+        return res.status(404).json({
+            success: false,
+            message: "الإعلان غير موجود"
+        });
+    }
+
+    ad.status = status;
+    ad.updatedAt = new Date().toISOString();
+    const saveResult = await saveDatabase(database);
+
+    if (saveResult === false) {
+        return res.status(500).json({
+            success: false,
+            message: "تعذر حفظ قرار مراجعة الإعلان"
+        });
+    }
+
+    return res.json({
+        success: true,
+        message: status === "approved" ? "تمت الموافقة على الإعلان" : "تم رفض الإعلان",
+        ad
+    });
+});
 
 // ============================================================
 // ADMIN STATS

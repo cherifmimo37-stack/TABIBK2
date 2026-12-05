@@ -1769,7 +1769,7 @@ function isValidDoctorAdImage(value) {
     if (!value) return true;
 
     const image = String(value).trim();
-    if (/^https:\/\//i.test(image)) return image.length <= 2000;
+    if (/^https?:\/\//i.test(image)) return image.length <= 2000;
 
     const match = image.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
     if (!match) return false;

@@ -1765,9 +1765,25 @@ app.get(
 // PUBLIC - APPROVED DOCTOR ADS
 // ============================================================
 
+function isValidDoctorAdDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) {
+        return false;
+    }
+    const parsed = new Date(String(value) + "T00:00:00.000Z");
+    return !Number.isNaN(parsed.getTime()) &&
+        parsed.toISOString().slice(0, 10) === value;
+}
+
 app.get("/api/doctor-ads", (req, res) => {
     const database = readDatabase();
-    const today = new Date().toISOString().slice(0, 10);
+    const dateParts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Africa/Algiers",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).formatToParts(new Date());
+    const dateValues = Object.fromEntries(dateParts.map(part => [part.type, part.value]));
+    const today = dateValues.year + "-" + dateValues.month + "-" + dateValues.day;
 
     const ads = database.doctorAds
         .filter(ad => {
@@ -3245,8 +3261,6 @@ app.post("/api/doctor/ads", checkDoctorAuth, async (req, res) => {
         const imageUrl = String(req.body?.imageUrl || "").trim();
         const startDate = String(req.body?.startDate || "");
         const endDate = String(req.body?.endDate || "");
-        const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-
         if (!title || title.length > 100 || !description || description.length > 1000) {
             return res.status(400).json({
                 success: false,
@@ -3255,8 +3269,8 @@ app.post("/api/doctor/ads", checkDoctorAuth, async (req, res) => {
         }
 
         if (
-            !datePattern.test(startDate) ||
-            !datePattern.test(endDate) ||
+            !isValidDoctorAdDate(startDate) ||
+            !isValidDoctorAdDate(endDate) ||
             startDate > endDate
         ) {
             return res.status(400).json({
@@ -3337,13 +3351,11 @@ app.put("/api/doctor/ads/:id", checkDoctorAuth, async (req, res) => {
         const imageUrl = String(req.body?.imageUrl || "").trim();
         const startDate = String(req.body?.startDate || "");
         const endDate = String(req.body?.endDate || "");
-        const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-
         if (
             !title || title.length > 100 ||
             !description || description.length > 1000 ||
-            !datePattern.test(startDate) ||
-            !datePattern.test(endDate) ||
+            !isValidDoctorAdDate(startDate) ||
+            !isValidDoctorAdDate(endDate) ||
             startDate > endDate
         ) {
             return res.status(400).json({
@@ -3398,7 +3410,7 @@ app.put("/api/doctor/ads/:id", checkDoctorAuth, async (req, res) => {
 
 app.patch("/api/doctor/ads/:id/status", checkDoctorAuth, async (req, res) => {
     const status = String(req.body?.status || "");
-    if (!["paused"].includes(status)) {
+    if (!["paused", "approved"].includes(status)) {
         return res.status(400).json({
             success: false,
             message: "الحالة المطلوبة غير مسموحة"
@@ -3418,7 +3430,14 @@ app.patch("/api/doctor/ads/:id/status", checkDoctorAuth, async (req, res) => {
         });
     }
 
-    ad.status = "paused";
+    if (status === "approved" && ad.status !== "paused") {
+        return res.status(400).json({
+            success: false,
+            message: "لا يمكن إعادة تفعيل إعلان لم يكن متوقفًا"
+        });
+    }
+
+    ad.status = status;
     ad.updatedAt = new Date().toISOString();
     const saveResult = await saveDatabase(database);
 

@@ -10463,14 +10463,17 @@ transition: none;
             .doctor-ad-form{display:grid;grid-template-columns:1fr;gap:16px;max-width:760px}
             .doctor-ad-form .field{display:flex;flex-direction:column;gap:8px;min-width:0}
             .doctor-ad-form .field label{font-weight:800;color:#4b3655;font-size:13px}
-            .doctor-ad-form .field input,.doctor-ad-form .field textarea{width:100%;box-sizing:border-box;border:1px solid #e4d9e9;border-radius:13px;padding:13px 15px;font:inherit;font-size:14px;background:#fff;min-height:50px}
+            .doctor-ad-form .field input,.doctor-ad-form .field textarea,.doctor-ad-form .field select{width:100%;box-sizing:border-box;border:1px solid #e4d9e9;border-radius:13px;padding:13px 15px;font:inherit;font-size:14px;background:#fff;min-height:50px}
             .doctor-ad-form .field textarea{min-height:125px;resize:vertical;line-height:1.8}
             .doctor-ad-form .doctor-ad-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
             .doctor-ad-help{font-size:11px;color:#81758a;line-height:1.7}
+            .doctor-ad-emoji-select{max-width:220px;font-size:20px!important;font-weight:800;cursor:pointer}
+            .doctor-ad-form-note{padding:10px 13px;border-radius:12px;background:#f7f1fb;color:#624078;font-size:11px;line-height:1.8}
             @media(max-width:600px){.doctor-ad-form .doctor-ad-dates{grid-template-columns:1fr}}
         </style>
         <form id="doctorAdForm" class="doctor-ad-form" onsubmit="submitDoctorAd(event)">
             <input type="hidden" id="doctorAdId">
+            <div class="field"><label for="doctorAdEmoji">رمز الإعلان التعبيري</label><select id="doctorAdEmoji" class="doctor-ad-emoji-select" aria-label="اختر رمزًا تعبيريًا للإعلان"><option value="🩺">🩺 سماعة طبية</option><option value="🏥">🏥 مستشفى</option><option value="📅">📅 مواعيد</option><option value="💊">💊 علاج ودواء</option><option value="❤️">❤️ صحة وعناية</option><option value="🧪">🧪 تحاليل</option><option value="🦷">🦷 طب الأسنان</option><option value="👶">👶 طب الأطفال</option><option value="🩻">🩻 أشعة</option><option value="🌟">🌟 إعلان مميز</option><option value="📢">📢 تنبيه</option></select><small class="doctor-ad-help">اختر رمزًا ملونًا يناسب موضوع إعلانك، وسيظهر بجانب الإعلان للمرضى.</small></div>
             <div class="field"><label for="doctorAdTitle">عنوان الإعلان</label><input id="doctorAdTitle" maxlength="100" required placeholder="مثال: فتح مواعيد جديدة"></div>
             <div class="field"><label for="doctorAdDescription">تفاصيل الإعلان</label><textarea id="doctorAdDescription" rows="5" maxlength="1000" required placeholder="اكتب تفاصيل الإعلان..."></textarea><small class="doctor-ad-help">اكتب التفاصيل بشكل واضح ومختصر ليسهل على المرضى فهم الإعلان.</small></div>
             <div class="doctor-ad-dates">
@@ -13210,13 +13213,13 @@ async function loadDoctorAds(){
   const data=await apiFetch("/api/doctor/ads");const ads=Array.isArray(data.ads)?data.ads:[];
   if(!ads.length){box.textContent="لا توجد إعلانات حاليًا.";return;}box.replaceChildren();
   ads.forEach(ad=>{
-   const card=document.createElement("article");card.style.cssText="border:1px solid #eadff0;border-radius:14px;padding:14px;margin:12px 0;background:#fff;";
-   const title=document.createElement("h3");title.textContent=ad.title;
+   const card=document.createElement("article");card.style.cssText="border:1px solid #eadff0;border-radius:16px;padding:15px;margin:12px 0;background:linear-gradient(145deg,#fff,#fcf9fe);box-shadow:0 5px 16px rgba(64,31,82,.05);";
+   const title=document.createElement("h3");title.textContent=(ad.emoji||"🩺")+" "+(ad.title||"إعلان طبي");title.style.cssText="color:#4c2465;font-weight:900;";
    const status=document.createElement("strong");status.textContent=doctorAdStatusLabel(ad.status);status.style.cssText="display:block;margin:8px 0;color:"+(ad.status==="approved"?"#18794e":ad.status==="rejected"?"#b42318":"#946b16");
-   const desc=document.createElement("p");desc.textContent=ad.description;desc.style.cssText="white-space:pre-wrap;line-height:1.8;";
-   const dates=document.createElement("small");dates.textContent="من "+ad.startDate+" إلى "+ad.endDate;card.append(title,status,desc,dates);
+   const desc=document.createElement("p");desc.textContent=ad.description;desc.style.cssText="white-space:pre-wrap;line-height:1.8;color:#51485a;";
+   const dates=document.createElement("small");dates.textContent="من "+ad.startDate+" إلى "+ad.endDate;dates.style.color="#81758a";card.append(title,status,desc,dates);
    const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;";
-   if(ad.status!=="approved"&&ad.status!=="paused"){const edit=document.createElement("button");edit.type="button";edit.className="save-setting";edit.textContent="تعديل";edit.onclick=()=>editDoctorAd(ad);actions.append(edit);}
+   const edit=document.createElement("button");edit.type="button";edit.className="save-setting";edit.textContent="تعديل الإعلان";edit.onclick=()=>editDoctorAd(ad);actions.append(edit);
    if(ad.status==="approved"){const pause=document.createElement("button");pause.type="button";pause.className="save-setting";pause.textContent="إيقاف الإعلان";pause.onclick=()=>setDoctorAdStatus(ad.id,"paused");actions.append(pause);}
    if(ad.status==="paused"){const activate=document.createElement("button");activate.type="button";activate.className="save-setting";activate.textContent="إعادة تفعيل الإعلان";activate.onclick=()=>setDoctorAdStatus(ad.id,"approved");actions.append(activate);}
    const del=document.createElement("button");del.type="button";del.className="save-setting";del.textContent="حذف";del.onclick=()=>deleteDoctorAd(ad.id);actions.append(del);card.append(actions);box.append(card);
@@ -13225,18 +13228,20 @@ async function loadDoctorAds(){
 }
 function editDoctorAd(ad){
  document.getElementById("doctorAdId").value=ad.id;
+ document.getElementById("doctorAdEmoji").value=ad.emoji||"🩺";
  document.getElementById("doctorAdTitle").value=ad.title||"";
  document.getElementById("doctorAdDescription").value=ad.description||"";
  document.getElementById("doctorAdStart").value=ad.startDate||"";
  document.getElementById("doctorAdEnd").value=ad.endDate||"";
- doctorAdSelectedImageData="";
- document.getElementById("doctorAdSubmitButton").textContent="حفظ وإعادة الإرسال للمراجعة";
+ document.getElementById("doctorAdSubmitButton").textContent="حفظ التعديلات وإعادة الإرسال للمراجعة";
  document.getElementById("doctorAdCancelEdit").style.display="inline-flex";
  document.getElementById("doctorAdTitle").focus();
+ document.getElementById("section-doctor-ads")?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function resetDoctorAdForm(){
  document.getElementById("doctorAdForm")?.reset();
  document.getElementById("doctorAdId").value="";
+ document.getElementById("doctorAdEmoji").value="🩺";
  document.getElementById("doctorAdSubmitButton").textContent="إرسال للمراجعة";
  document.getElementById("doctorAdCancelEdit").style.display="none";
  document.getElementById("doctorAdFeedback").textContent="";
@@ -13245,13 +13250,14 @@ async function submitDoctorAd(event){
  event.preventDefault();
  const button=document.getElementById("doctorAdSubmitButton"),feedback=document.getElementById("doctorAdFeedback"),id=document.getElementById("doctorAdId").value;
  const payload={
+  emoji:document.getElementById("doctorAdEmoji").value,
   title:document.getElementById("doctorAdTitle").value.trim(),
   description:document.getElementById("doctorAdDescription").value.trim(),
   startDate:document.getElementById("doctorAdStart").value,
   endDate:document.getElementById("doctorAdEnd").value
  };
  if(payload.endDate<payload.startDate){feedback.textContent="تاريخ النهاية يجب أن يكون بعد تاريخ البداية.";return;}
- button.disabled=true;feedback.textContent="جاري إرسال الإعلان...";
+ button.disabled=true;feedback.textContent="جاري حفظ الإعلان...";
  try{
   const result=await apiFetch(id?"/api/doctor/ads/"+encodeURIComponent(id):"/api/doctor/ads",{method:id?"PUT":"POST",body:JSON.stringify(payload)});
   feedback.textContent=result.message||"تم إرسال الإعلان للمراجعة.";

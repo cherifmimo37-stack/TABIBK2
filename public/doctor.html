@@ -8978,6 +8978,15 @@ transition: none;
 
                 <button
                     class="nav-item"
+                    data-section="doctor-ads"
+                    onclick="showSection('doctor-ads')"
+                >
+                    <i class="fa-solid fa-bullhorn"></i>
+                    <span>إعلانات الطبيب</span>
+                </button>
+
+                <button
+                    class="nav-item"
                     data-section="settings"
                     onclick="showSection('settings')"
                 >
@@ -10436,6 +10445,41 @@ transition: none;
                 </section>
 
 
+
+<!-- =========================================
+     DOCTOR ADS
+========================================== -->
+<section class="dashboard-section" id="section-doctor-ads">
+    <div class="section-head">
+        <div class="section-heading">
+            <div class="section-icon"><i class="fa-solid fa-bullhorn"></i></div>
+            <div><h2>إعلانات الطبيب</h2><p>أنشئ إعلانك وتابع مراجعته من إدارة طبيبك</p></div>
+        </div>
+    </div>
+    <div class="card" style="padding:20px;margin-bottom:18px;">
+        <h3 style="color:#351044;margin-bottom:8px;">إنشاء إعلان جديد</h3>
+        <p style="font-size:13px;color:#81758a;margin-bottom:15px;">لن يظهر الإعلان للمرضى إلا بعد موافقة الإدارة.</p>
+        <form id="doctorAdForm" onsubmit="submitDoctorAd(event)">
+            <input type="hidden" id="doctorAdId">
+            <div class="field"><label for="doctorAdTitle">عنوان الإعلان</label><input id="doctorAdTitle" maxlength="100" required placeholder="مثال: فتح مواعيد جديدة"></div>
+            <div class="field"><label for="doctorAdDescription">تفاصيل الإعلان</label><textarea id="doctorAdDescription" rows="4" maxlength="1000" required placeholder="اكتب تفاصيل الإعلان..."></textarea></div>
+            <div class="field"><label for="doctorAdImage">رابط الصورة (اختياري)</label><input id="doctorAdImage" type="url" placeholder="https://example.com/image.jpg"></div>
+            <div class="form-grid">
+                <div class="field"><label for="doctorAdStart">تاريخ البداية</label><input id="doctorAdStart" type="date" required></div>
+                <div class="field"><label for="doctorAdEnd">تاريخ النهاية</label><input id="doctorAdEnd" type="date" required></div>
+            </div>
+            <div id="doctorAdFeedback" role="status" style="margin:12px 0;font-size:13px;"></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="submit" class="save-setting" id="doctorAdSubmitButton">إرسال للمراجعة</button>
+                <button type="button" class="save-setting" id="doctorAdCancelEdit" onclick="resetDoctorAdForm()" style="display:none;">إلغاء التعديل</button>
+            </div>
+        </form>
+    </div>
+    <div class="card" style="padding:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><h3>إعلاناتي</h3><button type="button" class="save-setting" onclick="loadDoctorAds()">تحديث</button></div>
+        <div id="doctorAdsList" aria-live="polite"><div class="empty-state">جاري تحميل الإعلانات...</div></div>
+    </div>
+</section>
 
 <!-- =========================================
      DOCTOR SUPPORT — SIMPLE CHAT
@@ -12897,6 +12941,12 @@ async function initializeDoctor() {
 
 
     try {
+        await loadDoctorAds();
+    } catch (error) {
+        console.error("Doctor ads:", error);
+    }
+
+    try {
 
         await loadNotifications();
 
@@ -13142,6 +13192,50 @@ function syncDoctorAvatarImages() {
 
 }
 /* =========================================================
+   DOCTOR ADS MANAGEMENT
+========================================================= */
+function doctorAdStatusLabel(status){return({pending:"بانتظار موافقة الإدارة",approved:"تمت الموافقة",rejected:"مرفوض",paused:"متوقف"})[status]||"غير معروف";}
+async function loadDoctorAds(){
+ const box=document.getElementById("doctorAdsList");if(!box)return;box.textContent="جاري تحميل الإعلانات...";
+ try{
+  const data=await apiFetch("/api/doctor/ads");const ads=Array.isArray(data.ads)?data.ads:[];
+  if(!ads.length){box.textContent="لا توجد إعلانات حاليًا.";return;}box.replaceChildren();
+  ads.forEach(ad=>{
+   const card=document.createElement("article");card.style.cssText="border:1px solid #eadff0;border-radius:14px;padding:14px;margin:12px 0;background:#fff;";
+   const title=document.createElement("h3");title.textContent=ad.title;
+   const status=document.createElement("strong");status.textContent=doctorAdStatusLabel(ad.status);status.style.cssText="display:block;margin:8px 0;color:"+(ad.status==="approved"?"#18794e":ad.status==="rejected"?"#b42318":"#946b16");
+   const desc=document.createElement("p");desc.textContent=ad.description;desc.style.cssText="white-space:pre-wrap;line-height:1.8;";
+   const dates=document.createElement("small");dates.textContent="من "+ad.startDate+" إلى "+ad.endDate;card.append(title,status,desc,dates);
+   if(ad.imageUrl){const img=document.createElement("img");img.src=ad.imageUrl;img.alt="صورة الإعلان";img.loading="lazy";img.referrerPolicy="no-referrer";img.style.cssText="display:block;max-width:100%;max-height:210px;object-fit:cover;border-radius:10px;margin-top:10px;";card.append(img);}
+   const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;";
+   if(ad.status!=="approved"&&ad.status!=="paused"){const edit=document.createElement("button");edit.type="button";edit.className="save-setting";edit.textContent="تعديل";edit.onclick=()=>editDoctorAd(ad);actions.append(edit);}
+   if(ad.status==="approved"){const pause=document.createElement("button");pause.type="button";pause.className="save-setting";pause.textContent="إيقاف الإعلان";pause.onclick=()=>pauseDoctorAd(ad.id);actions.append(pause);}
+   const del=document.createElement("button");del.type="button";del.className="save-setting";del.textContent="حذف";del.onclick=()=>deleteDoctorAd(ad.id);actions.append(del);card.append(actions);box.append(card);
+  });
+ }catch(e){box.textContent=e.message||"تعذر تحميل الإعلانات.";}
+}
+function editDoctorAd(ad){
+ document.getElementById("doctorAdId").value=ad.id;document.getElementById("doctorAdTitle").value=ad.title||"";
+ document.getElementById("doctorAdDescription").value=ad.description||"";document.getElementById("doctorAdImage").value=ad.imageUrl||"";
+ document.getElementById("doctorAdStart").value=ad.startDate||"";document.getElementById("doctorAdEnd").value=ad.endDate||"";
+ document.getElementById("doctorAdSubmitButton").textContent="حفظ وإعادة الإرسال للمراجعة";document.getElementById("doctorAdCancelEdit").style.display="inline-flex";document.getElementById("doctorAdTitle").focus();
+}
+function resetDoctorAdForm(){
+ document.getElementById("doctorAdForm")?.reset();document.getElementById("doctorAdId").value="";
+ document.getElementById("doctorAdSubmitButton").textContent="إرسال للمراجعة";document.getElementById("doctorAdCancelEdit").style.display="none";document.getElementById("doctorAdFeedback").textContent="";
+}
+async function submitDoctorAd(event){
+ event.preventDefault();const button=document.getElementById("doctorAdSubmitButton"),feedback=document.getElementById("doctorAdFeedback"),id=document.getElementById("doctorAdId").value;
+ const payload={title:document.getElementById("doctorAdTitle").value.trim(),description:document.getElementById("doctorAdDescription").value.trim(),imageUrl:document.getElementById("doctorAdImage").value.trim(),startDate:document.getElementById("doctorAdStart").value,endDate:document.getElementById("doctorAdEnd").value};
+ if(payload.endDate<payload.startDate){feedback.textContent="تاريخ النهاية يجب أن يكون بعد تاريخ البداية.";return;}
+ button.disabled=true;
+ try{const result=await apiFetch(id?"/api/doctor/ads/"+encodeURIComponent(id):"/api/doctor/ads",{method:id?"PUT":"POST",body:JSON.stringify(payload)});feedback.textContent=result.message||"تم إرسال الإعلان للمراجعة.";resetDoctorAdForm();await loadDoctorAds();}
+ catch(e){feedback.textContent=e.message||"تعذر حفظ الإعلان.";}finally{button.disabled=false;}
+}
+async function pauseDoctorAd(id){if(!confirm("هل تريد إيقاف الإعلان؟"))return;try{await apiFetch("/api/doctor/ads/"+encodeURIComponent(id)+"/status",{method:"PATCH",body:JSON.stringify({status:"paused"})});await loadDoctorAds();}catch(e){alert(e.message||"تعذر إيقاف الإعلان.");}}
+async function deleteDoctorAd(id){if(!confirm("هل تريد حذف الإعلان نهائيًا؟"))return;try{await apiFetch("/api/doctor/ads/"+encodeURIComponent(id),{method:"DELETE"});await loadDoctorAds();}catch(e){alert(e.message||"تعذر حذف الإعلان.");}}
+
+/* =========================================================
    SECTION NAVIGATION
 ========================================================= */
 
@@ -13181,6 +13275,11 @@ const sectionInfo = {
         title: "الإشعارات",
         subtitle:
             "إشعارات المواعيد والنظام"
+    },
+
+    "doctor-ads": {
+        title: "إعلانات الطبيب",
+        subtitle: "إنشاء الإعلانات ومتابعة موافقة الإدارة"
     },
 
     support: {

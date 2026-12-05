@@ -13209,7 +13209,8 @@ async function loadDoctorAds(){
    if(ad.imageUrl){const img=document.createElement("img");img.src=ad.imageUrl;img.alt="صورة الإعلان";img.loading="lazy";img.referrerPolicy="no-referrer";img.style.cssText="display:block;max-width:100%;max-height:210px;object-fit:cover;border-radius:10px;margin-top:10px;";card.append(img);}
    const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;";
    if(ad.status!=="approved"&&ad.status!=="paused"){const edit=document.createElement("button");edit.type="button";edit.className="save-setting";edit.textContent="تعديل";edit.onclick=()=>editDoctorAd(ad);actions.append(edit);}
-   if(ad.status==="approved"){const pause=document.createElement("button");pause.type="button";pause.className="save-setting";pause.textContent="إيقاف الإعلان";pause.onclick=()=>pauseDoctorAd(ad.id);actions.append(pause);}
+   if(ad.status==="approved"){const pause=document.createElement("button");pause.type="button";pause.className="save-setting";pause.textContent="إيقاف الإعلان";pause.onclick=()=>setDoctorAdStatus(ad.id,"paused");actions.append(pause);}
+   if(ad.status==="paused"){const activate=document.createElement("button");activate.type="button";activate.className="save-setting";activate.textContent="إعادة تفعيل الإعلان";activate.onclick=()=>setDoctorAdStatus(ad.id,"approved");actions.append(activate);}
    const del=document.createElement("button");del.type="button";del.className="save-setting";del.textContent="حذف";del.onclick=()=>deleteDoctorAd(ad.id);actions.append(del);card.append(actions);box.append(card);
   });
  }catch(e){box.textContent=e.message||"تعذر تحميل الإعلانات.";}
@@ -13232,7 +13233,12 @@ async function submitDoctorAd(event){
  try{const result=await apiFetch(id?"/api/doctor/ads/"+encodeURIComponent(id):"/api/doctor/ads",{method:id?"PUT":"POST",body:JSON.stringify(payload)});feedback.textContent=result.message||"تم إرسال الإعلان للمراجعة.";resetDoctorAdForm();await loadDoctorAds();}
  catch(e){feedback.textContent=e.message||"تعذر حفظ الإعلان.";}finally{button.disabled=false;}
 }
-async function pauseDoctorAd(id){if(!confirm("هل تريد إيقاف الإعلان؟"))return;try{await apiFetch("/api/doctor/ads/"+encodeURIComponent(id)+"/status",{method:"PATCH",body:JSON.stringify({status:"paused"})});await loadDoctorAds();}catch(e){alert(e.message||"تعذر إيقاف الإعلان.");}}
+async function setDoctorAdStatus(id,status){
+ const isPause=status==="paused";
+ if(!confirm(isPause?"هل تريد إيقاف الإعلان؟":"هل تريد إعادة تفعيل الإعلان؟"))return;
+ try{await apiFetch("/api/doctor/ads/"+encodeURIComponent(id)+"/status",{method:"PATCH",body:JSON.stringify({status})});await loadDoctorAds();}
+ catch(e){alert(e.message||"تعذر تحديث حالة الإعلان.");}
+}
 async function deleteDoctorAd(id){if(!confirm("هل تريد حذف الإعلان نهائيًا؟"))return;try{await apiFetch("/api/doctor/ads/"+encodeURIComponent(id),{method:"DELETE"});await loadDoctorAds();}catch(e){alert(e.message||"تعذر حذف الإعلان.");}}
 
 /* =========================================================

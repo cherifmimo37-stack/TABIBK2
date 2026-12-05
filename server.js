@@ -275,6 +275,7 @@ function normalizeDatabase(database) {
             doctorId: Number(ad.doctorId) || 0,
             title: String(ad.title || "").trim().slice(0, 100),
             description: String(ad.description || "").trim().slice(0, 1000),
+            emoji: ["🩺", "🏥", "📅", "💊", "❤️", "🧪", "🦷", "👶", "🩻", "🌟", "📢"].includes(ad.emoji) ? ad.emoji : "🩺",
             imageUrl: String(ad.imageUrl || "").trim().slice(0, 550000),
             startDate: String(ad.startDate || ""),
             endDate: String(ad.endDate || ""),
@@ -1807,6 +1808,7 @@ app.get("/api/doctor-ads", (req, res) => {
 
             return {
                 id: ad.id,
+                emoji: ad.emoji || "🩺",
                 title: ad.title,
                 description: ad.description,
                 startDate: ad.startDate,
@@ -3257,6 +3259,8 @@ app.post("/api/doctor/ads", checkDoctorAuth, async (req, res) => {
     try {
         const title = String(req.body?.title || "").trim();
         const description = String(req.body?.description || "").trim();
+        const allowedEmojis = ["🩺", "🏥", "📅", "💊", "❤️", "🧪", "🦷", "👶", "🩻", "🌟", "📢"];
+        const emoji = allowedEmojis.includes(String(req.body?.emoji || "")) ? String(req.body.emoji) : "🩺";
         const startDate = String(req.body?.startDate || "");
         const endDate = String(req.body?.endDate || "");
         if (!title || title.length > 100 || !description || description.length > 1000) {
@@ -3281,6 +3285,7 @@ app.post("/api/doctor/ads", checkDoctorAuth, async (req, res) => {
         const ad = {
             id: crypto.randomBytes(12).toString("hex"),
             doctorId: Number(req.doctor.id),
+            emoji,
             title,
             description,
             startDate,
@@ -3331,7 +3336,8 @@ app.put("/api/doctor/ads/:id", checkDoctorAuth, async (req, res) => {
 
         const title = String(req.body?.title || "").trim();
         const description = String(req.body?.description || "").trim();
-        const imageUrl = String(req.body?.imageUrl || "").trim();
+        const allowedEmojis = ["🩺", "🏥", "📅", "💊", "❤️", "🧪", "🦷", "👶", "🩻", "🌟", "📢"];
+        const emoji = allowedEmojis.includes(String(req.body?.emoji || "")) ? String(req.body.emoji) : "🩺";
         const startDate = String(req.body?.startDate || "");
         const endDate = String(req.body?.endDate || "");
         if (
@@ -3347,6 +3353,7 @@ app.put("/api/doctor/ads/:id", checkDoctorAuth, async (req, res) => {
             });
         }
 
+        ad.emoji = emoji;
         ad.title = title;
         ad.description = description;
         ad.imageUrl = "";

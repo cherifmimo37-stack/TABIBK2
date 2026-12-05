@@ -2,6 +2,7 @@
 package com.tabibk.app
 
 import android.Manifest
+import android.app.Activity
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.content.Intent
@@ -17,6 +18,7 @@ import android.view.Gravity
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
+import android.webkit.ValueCallback
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -40,6 +42,8 @@ class MainActivity : AppCompatActivity() {
     private var introFinished = false
     private var activityDestroyed = false
     private var pendingFcmToken: String? = null
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private val fileChooserRequestCode = 1002
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -257,7 +261,32 @@ override fun onPageFinished(
             }
         }
 
-        webView.webChromeClient = WebChromeClient()
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                webView: WebView?,
+                filePathCallback: ValueCallback<Array<Uri>>?,
+                fileChooserParams: FileChooserParams?
+            ): Boolean {
+                this@MainActivity.filePathCallback?.onReceiveValue(null)
+                this@MainActivity.filePathCallback = filePathCallback
+
+                return try {
+                    val intent = fileChooserParams?.createIntent()
+                        ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "image/*"
+                        }
+
+                    startActivityForResult(intent, fileChooserRequestCode)
+                    true
+                } catch (e: Exception) {
+                    Log.e("TABIBK_FILE_CHOOSER", "Could not open file picker", e)
+                    this@MainActivity.filePathCallback?.onReceiveValue(null)
+                    this@MainActivity.filePathCallback = null
+                    false
+                }
+            }
+        }
 
         // Root and intro video
         val root = FrameLayout(this)
@@ -630,12 +659,40 @@ splash.addView(logo, logoParams)
         ).toInt()
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?
+    ) {
+        if (requestCode == fileChooserRequestCode) {
+            val callback = filePathCallback ?: run {
+                super.onActivityResult(requestCode, resultCode, data)
+                return
+            }
+
+            val result = if (resultCode == Activity.RESULT_OK) {
+                WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+            } else {
+                null
+            }
+
+            callback.onReceiveValue(result)
+            filePathCallback = null
+            return
+        }
+
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
     // ============================================================
     // CLEANUP
     // ============================================================
 
     override fun onDestroy() {
         activityDestroyed = true
+        filePathCallback?.onReceiveValue(null)
+        filePathCallback = null
 
         if (::introVideo.isInitialized) {
             introVideo.stopPlayback()

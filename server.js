@@ -275,7 +275,7 @@ function normalizeDatabase(database) {
             doctorId: Number(ad.doctorId) || 0,
             title: String(ad.title || "").trim().slice(0, 100),
             description: String(ad.description || "").trim().slice(0, 1000),
-            imageUrl: String(ad.imageUrl || "").trim().slice(0, 2000),
+            imageUrl: String(ad.imageUrl || "").trim().slice(0, 550000),
             startDate: String(ad.startDate || ""),
             endDate: String(ad.endDate || ""),
             status: ["pending", "approved", "rejected", "paused"].includes(ad.status)
@@ -1764,6 +1764,25 @@ app.get(
 // ============================================================
 // PUBLIC - APPROVED DOCTOR ADS
 // ============================================================
+
+function isValidDoctorAdImage(value) {
+    if (!value) return true;
+
+    const image = String(value).trim();
+    if (/^https:\/\//i.test(image)) return image.length <= 2000;
+
+    const match = image.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+    if (!match) return false;
+
+    try {
+        const bytes = Buffer.from(match[2], "base64");
+        return bytes.length > 0 &&
+            bytes.length <= 400 * 1024 &&
+            bytes.toString("base64") === match[2];
+    } catch {
+        return false;
+    }
+}
 
 function isValidDoctorAdDate(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) {
@@ -3279,18 +3298,11 @@ app.post("/api/doctor/ads", checkDoctorAuth, async (req, res) => {
             });
         }
 
-        if (imageUrl) {
-            try {
-                const parsedImageUrl = new URL(imageUrl);
-                if (!["http:", "https:"].includes(parsedImageUrl.protocol)) {
-                    throw new Error("Unsupported protocol");
-                }
-            } catch {
-                return res.status(400).json({
-                    success: false,
-                    message: "رابط الصورة غير صحيح"
-                });
-            }
+        if (!isValidDoctorAdImage(imageUrl)) {
+            return res.status(400).json({
+                success: false,
+                message: "الصورة غير صالحة أو حجمها أكبر من 400 كيلوبايت. اختر صورة JPG أو PNG أو WebP أصغر."
+            });
         }
 
         const database = readDatabase();
@@ -3364,18 +3376,11 @@ app.put("/api/doctor/ads/:id", checkDoctorAuth, async (req, res) => {
             });
         }
 
-        if (imageUrl) {
-            try {
-                const parsedImageUrl = new URL(imageUrl);
-                if (!["http:", "https:"].includes(parsedImageUrl.protocol)) {
-                    throw new Error("Unsupported protocol");
-                }
-            } catch {
-                return res.status(400).json({
-                    success: false,
-                    message: "رابط الصورة غير صحيح"
-                });
-            }
+        if (!isValidDoctorAdImage(imageUrl)) {
+            return res.status(400).json({
+                success: false,
+                message: "الصورة غير صالحة أو حجمها أكبر من 400 كيلوبايت. اختر صورة JPG أو PNG أو WebP أصغر."
+            });
         }
 
         ad.title = title;

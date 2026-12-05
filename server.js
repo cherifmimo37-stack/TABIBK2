@@ -1765,25 +1765,6 @@ app.get(
 // PUBLIC - APPROVED DOCTOR ADS
 // ============================================================
 
-function isValidDoctorAdImage(value) {
-    if (!value) return true;
-
-    const image = String(value).trim();
-    if (/^https?:\/\//i.test(image)) return image.length <= 2000;
-
-    const match = image.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
-    if (!match) return false;
-
-    try {
-        const bytes = Buffer.from(match[2], "base64");
-        return bytes.length > 0 &&
-            bytes.length <= 400 * 1024 &&
-            bytes.toString("base64") === match[2];
-    } catch {
-        return false;
-    }
-}
-
 function isValidDoctorAdDate(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) {
         return false;
@@ -1828,7 +1809,6 @@ app.get("/api/doctor-ads", (req, res) => {
                 id: ad.id,
                 title: ad.title,
                 description: ad.description,
-                imageUrl: ad.imageUrl,
                 startDate: ad.startDate,
                 endDate: ad.endDate,
                 doctor: {
@@ -3277,7 +3257,6 @@ app.post("/api/doctor/ads", checkDoctorAuth, async (req, res) => {
     try {
         const title = String(req.body?.title || "").trim();
         const description = String(req.body?.description || "").trim();
-        const imageUrl = String(req.body?.imageUrl || "").trim();
         const startDate = String(req.body?.startDate || "");
         const endDate = String(req.body?.endDate || "");
         if (!title || title.length > 100 || !description || description.length > 1000) {
@@ -3298,20 +3277,12 @@ app.post("/api/doctor/ads", checkDoctorAuth, async (req, res) => {
             });
         }
 
-        if (!isValidDoctorAdImage(imageUrl)) {
-            return res.status(400).json({
-                success: false,
-                message: "الصورة غير صالحة أو حجمها أكبر من 400 كيلوبايت. اختر صورة JPG أو PNG أو WebP أصغر."
-            });
-        }
-
         const database = readDatabase();
         const ad = {
             id: crypto.randomBytes(12).toString("hex"),
             doctorId: Number(req.doctor.id),
             title,
             description,
-            imageUrl,
             startDate,
             endDate,
             status: "pending",
@@ -3376,16 +3347,9 @@ app.put("/api/doctor/ads/:id", checkDoctorAuth, async (req, res) => {
             });
         }
 
-        if (!isValidDoctorAdImage(imageUrl)) {
-            return res.status(400).json({
-                success: false,
-                message: "الصورة غير صالحة أو حجمها أكبر من 400 كيلوبايت. اختر صورة JPG أو PNG أو WebP أصغر."
-            });
-        }
-
         ad.title = title;
         ad.description = description;
-        ad.imageUrl = imageUrl;
+        ad.imageUrl = "";
         ad.startDate = startDate;
         ad.endDate = endDate;
         ad.status = "pending";

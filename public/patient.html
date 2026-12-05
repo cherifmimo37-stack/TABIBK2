@@ -1401,12 +1401,36 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
             class="alert">
         </div>
 
+        <style>
+            .doctor-ads-marquee-heading{display:flex;align-items:center;gap:11px;margin:0 0 10px}
+            .doctor-ads-medical-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;color:#63318a;background:#f6effa;border:1px solid #e5d5ee;font-size:19px}
+            .doctor-ads-marquee-heading h2{margin:0;color:#49205f;font-size:17px;font-weight:900}
+            .doctor-ads-marquee-heading p{margin:3px 0 0;color:#81758a;font-size:11px}
+            .doctor-ads-live-label{margin-inline-start:auto;padding:5px 10px;border-radius:20px;background:#fff9e9;border:1px solid #e7cb82;color:#89651b;font-size:10px;font-weight:900}
+            .doctor-ads-marquee{direction:ltr;overflow:hidden;position:relative;width:100%;background:#fff;border:1.5px solid #74418d;border-radius:16px;box-shadow:0 4px 15px rgba(64,31,82,.07);cursor:pointer;touch-action:pan-y;outline:none}
+            .doctor-ads-marquee:focus-visible{box-shadow:0 0 0 3px rgba(116,65,141,.2)}
+            .doctor-ads-marquee-track{display:flex;align-items:stretch;width:max-content;gap:12px;padding:10px 12px;animation:doctorAdsMoveLTR 58s linear infinite;will-change:transform}
+            .doctor-ads-marquee.is-paused .doctor-ads-marquee-track{animation-play-state:paused}
+            .doctor-ads-marquee-item{direction:rtl;display:flex;align-items:center;gap:10px;min-width:260px;max-width:340px;padding:10px 14px;background:#fff;border:1px solid #eadff0;border-inline-start:4px solid #d2ad56;border-radius:12px;white-space:normal}
+            .doctor-ads-marquee-item-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#f7f0fa;color:#74418d;font-size:15px}
+            .doctor-ads-marquee-copy{min-width:0}
+            .doctor-ads-marquee-doctor{display:block;color:#75418d;font-size:12px;font-weight:900;line-height:1.5}
+            .doctor-ads-marquee-title{display:block;margin-top:2px;color:#9a7429;font-size:14px;font-weight:900;line-height:1.6}
+            .doctor-ads-marquee-description{display:block;margin-top:2px;color:#51485a;font-size:12px;font-weight:700;line-height:1.6}
+            .doctor-ads-marquee-hint{margin:6px 2px 0;text-align:center;color:#8a7b91;font-size:10px}
+            @keyframes doctorAdsMoveLTR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+            @media(prefers-reduced-motion:reduce){.doctor-ads-marquee-track{animation:none;transform:none}}
+        </style>
         <section id="doctorAdsPublicSection" aria-label="إعلانات الأطباء" style="display:none;margin:16px 0 22px;">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-                <span style="width:38px;height:38px;border-radius:12px;background:#f5ebfa;color:#642783;display:grid;place-items:center;"><i class="fa-solid fa-bullhorn"></i></span>
-                <div><h2 style="font-size:18px;color:#351044;margin:0;">إعلانات الأطباء</h2><p style="font-size:12px;color:#81758a;margin:2px 0 0;">معلومات وعروض منشورة بموافقة إدارة طبيبك</p></div>
+            <div class="doctor-ads-marquee-heading">
+                <span class="doctor-ads-medical-icon"><i class="fa-solid fa-staff-snake" aria-hidden="true"></i></span>
+                <div><h2>إعلانات الأطباء</h2><p>آخر الإعلانات الطبية المعتمدة</p></div>
+                <span class="doctor-ads-live-label">مباشر</span>
             </div>
-            <div id="doctorAdsPublicList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;"></div>
+            <div id="doctorAdsMarquee" class="doctor-ads-marquee" role="button" tabindex="0" aria-label="شريط إعلانات الأطباء. اضغط لإيقاف الحركة أو استئنافها." aria-pressed="false">
+                <div id="doctorAdsPublicList" class="doctor-ads-marquee-track"></div>
+            </div>
+            <p class="doctor-ads-marquee-hint">اضغط على الشريط لإيقاف الإعلانات أو استئناف حركتها</p>
         </section>
 
 
@@ -5055,7 +5079,8 @@ document.addEventListener("visibilitychange",()=>{
 async function loadPatientDoctorAds() {
     const section=document.getElementById("doctorAdsPublicSection");
     const list=document.getElementById("doctorAdsPublicList");
-    if(!section||!list)return;
+    const marquee=document.getElementById("doctorAdsMarquee");
+    if(!section||!list||!marquee)return;
     try {
         const response=await fetch("/api/doctor-ads",{headers:{"Accept":"application/json"},cache:"no-store"});
         const data=await readJsonResponse(response);
@@ -5063,21 +5088,41 @@ async function loadPatientDoctorAds() {
         const ads=Array.isArray(data.ads)?data.ads:[];
         list.replaceChildren();
         if(!ads.length){section.style.display="none";return;}
-        ads.forEach(ad=>{
-            const card=document.createElement("article");
-            card.style.cssText="background:#fff;border:1px solid #eadff0;border-radius:16px;padding:14px;box-shadow:0 5px 18px rgba(48,20,65,.05);";
-            if(ad.imageUrl){
-                const img=document.createElement("img");
-                img.src=ad.imageUrl;img.alt="صورة الإعلان";img.loading="lazy";img.referrerPolicy="no-referrer";
-                img.style.cssText="width:100%;height:160px;object-fit:cover;border-radius:11px;margin-bottom:10px;";
-                card.append(img);
+        const makeItem=(ad)=>{
+            const item=document.createElement("div");
+            item.className="doctor-ads-marquee-item";
+            const icon=document.createElement("span");
+            icon.className="doctor-ads-marquee-item-icon";
+            icon.innerHTML='<i class="fa-solid fa-stethoscope" aria-hidden="true"></i>';
+            const copy=document.createElement("div");
+            copy.className="doctor-ads-marquee-copy";
+            const doctor=document.createElement("strong");
+            doctor.className="doctor-ads-marquee-doctor";
+            doctor.textContent=ad.doctor?.name||"طبيب";
+            const title=document.createElement("strong");
+            title.className="doctor-ads-marquee-title";
+            title.textContent=ad.title||"إعلان طبي";
+            const description=document.createElement("span");
+            description.className="doctor-ads-marquee-description";
+            description.textContent=ad.description||"";
+            copy.append(doctor,title,description);
+            item.append(icon,copy);
+            return item;
+        };
+        ads.forEach(ad=>list.append(makeItem(ad)));
+        ads.forEach(ad=>list.append(makeItem(ad)));
+        marquee.classList.remove("is-paused");
+        marquee.setAttribute("aria-pressed","false");
+        marquee.onclick=()=>{
+            const paused=marquee.classList.toggle("is-paused");
+            marquee.setAttribute("aria-pressed",String(paused));
+        };
+        marquee.onkeydown=(event)=>{
+            if(event.key==="Enter"||event.key===" "){
+                event.preventDefault();
+                marquee.click();
             }
-            const title=document.createElement("h3");title.textContent=ad.title||"إعلان طبي";title.style.cssText="font-size:16px;color:#351044;margin:0 0 7px;";
-            const desc=document.createElement("p");desc.textContent=ad.description||"";desc.style.cssText="font-size:13px;line-height:1.8;color:#665b70;white-space:pre-wrap;margin:0 0 10px;";
-            const doctor=document.createElement("div");doctor.style.cssText="border-top:1px solid #f0eaf3;padding-top:9px;font-size:12px;color:#6b3b82;font-weight:700;";
-            doctor.textContent=(ad.doctor?.name||"طبيب")+(ad.doctor?.specialty?" — "+ad.doctor.specialty:"");
-            card.append(title,desc,doctor);list.append(card);
-        });
+        };
         section.style.display="block";
     } catch(error) {
         console.warn("Patient doctor ads:",error);

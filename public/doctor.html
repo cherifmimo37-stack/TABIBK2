@@ -10466,26 +10466,13 @@ transition: none;
             .doctor-ad-form .field input,.doctor-ad-form .field textarea{width:100%;box-sizing:border-box;border:1px solid #e4d9e9;border-radius:13px;padding:13px 15px;font:inherit;font-size:14px;background:#fff;min-height:50px}
             .doctor-ad-form .field textarea{min-height:125px;resize:vertical;line-height:1.8}
             .doctor-ad-form .doctor-ad-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-            .doctor-ad-upload{border:1px dashed #c9b4d4;background:#fcf9fd;border-radius:15px;padding:15px;display:flex;flex-direction:column;gap:10px}
-            .doctor-ad-upload input{padding:9px!important;background:#fff}
-            .doctor-ad-preview{display:none;max-width:100%;width:100%;max-height:230px;object-fit:contain;border-radius:12px;background:#f4eef7}
             .doctor-ad-help{font-size:11px;color:#81758a;line-height:1.7}
             @media(max-width:600px){.doctor-ad-form .doctor-ad-dates{grid-template-columns:1fr}}
         </style>
         <form id="doctorAdForm" class="doctor-ad-form" onsubmit="submitDoctorAd(event)">
             <input type="hidden" id="doctorAdId">
-            <input type="hidden" id="doctorAdCurrentImage">
             <div class="field"><label for="doctorAdTitle">عنوان الإعلان</label><input id="doctorAdTitle" maxlength="100" required placeholder="مثال: فتح مواعيد جديدة"></div>
             <div class="field"><label for="doctorAdDescription">تفاصيل الإعلان</label><textarea id="doctorAdDescription" rows="5" maxlength="1000" required placeholder="اكتب تفاصيل الإعلان..."></textarea><small class="doctor-ad-help">اكتب التفاصيل بشكل واضح ومختصر ليسهل على المرضى فهم الإعلان.</small></div>
-            <div class="field">
-                <label for="doctorAdImage">صورة الإعلان (اختياري)</label>
-                <div class="doctor-ad-upload">
-                    <strong><i class="fa-solid fa-cloud-arrow-up"></i> اختر صورة من جهازك</strong>
-                    <input id="doctorAdImage" type="file" accept="image/jpeg,image/png,image/webp">
-                    <small class="doctor-ad-help">JPG أو PNG أو WebP. سيتم تصغير الصورة تلقائياً قبل رفعها، بحد أقصى 400 كيلوبايت.</small>
-                    <img id="doctorAdImagePreview" class="doctor-ad-preview" alt="معاينة صورة الإعلان">
-                </div>
-            </div>
             <div class="doctor-ad-dates">
                 <div class="field"><label for="doctorAdStart">تاريخ البداية</label><input id="doctorAdStart" type="date" required></div>
                 <div class="field"><label for="doctorAdEnd">تاريخ النهاية</label><input id="doctorAdEnd" type="date" required></div>
@@ -13228,7 +13215,6 @@ async function loadDoctorAds(){
    const status=document.createElement("strong");status.textContent=doctorAdStatusLabel(ad.status);status.style.cssText="display:block;margin:8px 0;color:"+(ad.status==="approved"?"#18794e":ad.status==="rejected"?"#b42318":"#946b16");
    const desc=document.createElement("p");desc.textContent=ad.description;desc.style.cssText="white-space:pre-wrap;line-height:1.8;";
    const dates=document.createElement("small");dates.textContent="من "+ad.startDate+" إلى "+ad.endDate;card.append(title,status,desc,dates);
-   if(ad.imageUrl){const img=document.createElement("img");img.src=ad.imageUrl;img.alt="صورة الإعلان";img.loading="lazy";img.referrerPolicy="no-referrer";img.style.cssText="display:block;max-width:100%;max-height:210px;object-fit:cover;border-radius:10px;margin-top:10px;";card.append(img);}
    const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;";
    if(ad.status!=="approved"&&ad.status!=="paused"){const edit=document.createElement("button");edit.type="button";edit.className="save-setting";edit.textContent="تعديل";edit.onclick=()=>editDoctorAd(ad);actions.append(edit);}
    if(ad.status==="approved"){const pause=document.createElement("button");pause.type="button";pause.className="save-setting";pause.textContent="إيقاف الإعلان";pause.onclick=()=>setDoctorAdStatus(ad.id,"paused");actions.append(pause);}
@@ -13237,62 +13223,13 @@ async function loadDoctorAds(){
   });
  }catch(e){box.textContent=e.message||"تعذر تحميل الإعلانات.";}
 }
-let doctorAdSelectedImageData = "";
-
-function compressDoctorAdImage(file) {
- return new Promise((resolve,reject)=>{
-  if(!file || !/^image\/(jpeg|png|webp)$/i.test(file.type)){reject(new Error("اختر صورة JPG أو PNG أو WebP."));return;}
-  if(file.size>8*1024*1024){reject(new Error("حجم الصورة الأصلية كبير جداً. اختر صورة أقل من 8 ميغابايت."));return;}
-  const reader=new FileReader();
-  reader.onerror=()=>reject(new Error("تعذرت قراءة الصورة من الجهاز."));
-  reader.onload=()=>{
-   const image=new Image();
-   image.onerror=()=>reject(new Error("ملف الصورة غير صالح."));
-   image.onload=()=>{
-    const maxSide=1100,scale=Math.min(1,maxSide/Math.max(image.width,image.height));
-    const canvas=document.createElement("canvas");
-    canvas.width=Math.max(1,Math.round(image.width*scale));
-    canvas.height=Math.max(1,Math.round(image.height*scale));
-    const context=canvas.getContext("2d");
-    if(!context){reject(new Error("تعذر تجهيز الصورة."));return;}
-    context.fillStyle="#ffffff";context.fillRect(0,0,canvas.width,canvas.height);
-    context.drawImage(image,0,0,canvas.width,canvas.height);
-    const data=canvas.toDataURL("image/jpeg",0.76);
-    const size=Math.ceil((data.length-data.indexOf(",")-1)*3/4);
-    if(size>400*1024){reject(new Error("الصورة ما زالت كبيرة. اختر صورة أصغر."));return;}
-    resolve(data);
-   };
-   image.src=reader.result;
-  };
-  reader.readAsDataURL(file);
- });
-}
-
-document.getElementById("doctorAdImage")?.addEventListener("change",async event=>{
- const file=event.target.files?.[0],feedback=document.getElementById("doctorAdFeedback");
- if(!file){doctorAdSelectedImageData="";return;}
- feedback.textContent="جاري تجهيز الصورة...";
- try{
-  doctorAdSelectedImageData=await compressDoctorAdImage(file);
-  const preview=document.getElementById("doctorAdImagePreview");
-  preview.src=doctorAdSelectedImageData;preview.style.display="block";
-  feedback.textContent="تم تجهيز الصورة بنجاح.";
- }catch(error){
-  doctorAdSelectedImageData="";event.target.value="";
-  feedback.textContent=error.message||"تعذر تجهيز الصورة.";
- }
-});
-
 function editDoctorAd(ad){
  document.getElementById("doctorAdId").value=ad.id;
  document.getElementById("doctorAdTitle").value=ad.title||"";
  document.getElementById("doctorAdDescription").value=ad.description||"";
- document.getElementById("doctorAdCurrentImage").value=ad.imageUrl||"";
  document.getElementById("doctorAdStart").value=ad.startDate||"";
  document.getElementById("doctorAdEnd").value=ad.endDate||"";
  doctorAdSelectedImageData="";
- const preview=document.getElementById("doctorAdImagePreview");
- if(ad.imageUrl){preview.src=ad.imageUrl;preview.style.display="block";}else{preview.removeAttribute("src");preview.style.display="none";}
  document.getElementById("doctorAdSubmitButton").textContent="حفظ وإعادة الإرسال للمراجعة";
  document.getElementById("doctorAdCancelEdit").style.display="inline-flex";
  document.getElementById("doctorAdTitle").focus();
@@ -13300,10 +13237,6 @@ function editDoctorAd(ad){
 function resetDoctorAdForm(){
  document.getElementById("doctorAdForm")?.reset();
  document.getElementById("doctorAdId").value="";
- document.getElementById("doctorAdCurrentImage").value="";
- doctorAdSelectedImageData="";
- const preview=document.getElementById("doctorAdImagePreview");
- if(preview){preview.removeAttribute("src");preview.style.display="none";}
  document.getElementById("doctorAdSubmitButton").textContent="إرسال للمراجعة";
  document.getElementById("doctorAdCancelEdit").style.display="none";
  document.getElementById("doctorAdFeedback").textContent="";
@@ -13314,7 +13247,6 @@ async function submitDoctorAd(event){
  const payload={
   title:document.getElementById("doctorAdTitle").value.trim(),
   description:document.getElementById("doctorAdDescription").value.trim(),
-  imageUrl:doctorAdSelectedImageData||document.getElementById("doctorAdCurrentImage").value||"",
   startDate:document.getElementById("doctorAdStart").value,
   endDate:document.getElementById("doctorAdEnd").value
  };

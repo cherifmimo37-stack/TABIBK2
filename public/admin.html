@@ -3889,6 +3889,15 @@ tbody tr:hover{
     <span>إعلانات المرضى</span>
 </button>
 
+<!-- إعلانات الأطباء -->
+<button
+    class="nav-item"
+    data-section="doctor-ads"
+>
+    <i class="fa-solid fa-bullhorn"></i>
+    <span>إعلانات الأطباء</span>
+</button>
+
 
 
         <button
@@ -4699,6 +4708,20 @@ tbody tr:hover{
 
 </section>
 
+<section class="section" id="section-doctor-ads">
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h3><i class="fa-solid fa-bullhorn"></i> مراجعة إعلانات الأطباء</h3>
+                <p>راجع محتوى الإعلان وتواريخه قبل السماح بظهوره للمرضى.</p>
+            </div>
+            <button class="btn btn-gold" type="button" onclick="loadAdminDoctorAds()"><i class="fa-solid fa-rotate"></i> تحديث</button>
+        </div>
+        <div id="adminDoctorAdsCount" style="margin:12px 0;color:#54216d;font-weight:800;"></div>
+        <div id="adminDoctorAdsList"><p>افتح هذا القسم لعرض الإعلانات.</p></div>
+    </div>
+</section>
+
         </div>
     </main>
 </div>
@@ -5221,6 +5244,63 @@ async function adminFetch(
     }
 
     return data;
+}
+
+/* ============================================================
+   ADMIN DOCTOR ADS MODERATION
+============================================================ */
+async function loadAdminDoctorAds() {
+    const box=document.getElementById("adminDoctorAdsList");
+    const count=document.getElementById("adminDoctorAdsCount");
+    if(!box||!count)return;
+    box.textContent="جاري تحميل إعلانات الأطباء...";
+    count.textContent="";
+    try {
+        const data=await adminFetch("/api/admin/doctor-ads");
+        const ads=Array.isArray(data.ads)?data.ads:[];
+        const pending=ads.filter(ad=>ad.status==="pending").length;
+        count.textContent="إجمالي الإعلانات: "+ads.length+" — بانتظار المراجعة: "+pending;
+        if(!ads.length){box.textContent="لا توجد إعلانات أطباء حتى الآن.";return;}
+        box.replaceChildren();
+        ads.forEach(ad=>{
+            const card=document.createElement("article");
+            card.style.cssText="border:1px solid #e8deef;border-radius:16px;padding:16px;margin:14px 0;background:#fff;";
+            const top=document.createElement("div");
+            top.style.cssText="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;";
+            const title=document.createElement("h3");title.textContent=ad.title;
+            const status=document.createElement("strong");
+            status.textContent=({pending:"بانتظار المراجعة",approved:"مقبول",rejected:"مرفوض",paused:"متوقف"})[ad.status]||"غير معروف";
+            status.style.color=ad.status==="approved"?"#18794e":ad.status==="rejected"?"#b42318":"#946b16";
+            top.append(title,status);
+            const doctor=document.createElement("p");
+            doctor.textContent="الطبيب: "+(ad.doctorName||"غير معروف")+(ad.doctorSpecialty?" — "+ad.doctorSpecialty:"");
+            doctor.style.cssText="margin:10px 0;color:#675773;font-weight:700;";
+            const desc=document.createElement("p");desc.textContent=ad.description;desc.style.cssText="white-space:pre-wrap;line-height:1.8;";
+            const dates=document.createElement("small");dates.textContent="فترة الإعلان: "+ad.startDate+" إلى "+ad.endDate;
+            card.append(top,doctor,desc,dates);
+            if(ad.imageUrl){const img=document.createElement("img");img.src=ad.imageUrl;img.alt="صورة الإعلان";img.loading="lazy";img.referrerPolicy="no-referrer";img.style.cssText="display:block;max-width:100%;max-height:240px;object-fit:contain;border-radius:10px;margin-top:12px;";card.append(img);}
+            if(ad.status==="pending"){
+                const actions=document.createElement("div");actions.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;";
+                const approve=document.createElement("button");approve.type="button";approve.className="btn btn-gold";approve.textContent="موافقة ونشر";approve.onclick=()=>reviewDoctorAd(ad.id,"approved");
+                const reject=document.createElement("button");reject.type="button";reject.className="btn";reject.textContent="رفض الإعلان";reject.style.cssText="background:#fff1f1;color:#a12626;border:1px solid #f0caca;";reject.onclick=()=>reviewDoctorAd(ad.id,"rejected");
+                actions.append(approve,reject);card.append(actions);
+            }
+            box.append(card);
+        });
+    } catch(error) {
+        box.textContent=error.message||"تعذر تحميل الإعلانات.";
+    }
+}
+async function reviewDoctorAd(id,status) {
+    const action=status==="approved"?"الموافقة على الإعلان ونشره":"رفض الإعلان";
+    if(!confirm("هل تريد "+action+"؟"))return;
+    try {
+        const result=await adminFetch("/api/admin/doctor-ads/"+encodeURIComponent(id),{method:"PATCH",body:{status}});
+        showToast(result.message||"تم حفظ القرار","success");
+        await loadAdminDoctorAds();
+    } catch(error) {
+        showToast(error.message||"تعذر حفظ قرار المراجعة","error");
+    }
 }
 
 /* ============================================================
@@ -5946,6 +6026,10 @@ const sectionTitles = {
 "appointment-history": [
     "سجل حجوزات المرضى",
     "متابعة حجوزات المرضى المسجلة لدى الأطباء"
+],
+"doctor-ads": [
+    "إعلانات الأطباء",
+    "مراجعة الإعلانات والموافقة عليها أو رفضها"
 ]
 };
 
@@ -5955,7 +6039,8 @@ function showSection(name) {
         "doctors",
         "doctor-messages",
         "support-messages",
-        "appointment-history"
+        "appointment-history",
+        "doctor-ads"
     ];
 
     if (!allowedSections.includes(name)) return;
@@ -5998,6 +6083,9 @@ function showSection(name) {
 
 if (name === "appointment-history") {
     loadAdminAppointments();
+}
+if (name === "doctor-ads") {
+    loadAdminDoctorAds();
 }
 }
 document.querySelectorAll(".nav-item[data-section]").forEach(button => {

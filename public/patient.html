@@ -1401,6 +1401,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
             class="alert">
         </div>
 
+        <section id="doctorAdsPublicSection" aria-label="إعلانات الأطباء" style="display:none;margin:16px 0 22px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+                <span style="width:38px;height:38px;border-radius:12px;background:#f5ebfa;color:#642783;display:grid;place-items:center;"><i class="fa-solid fa-bullhorn"></i></span>
+                <div><h2 style="font-size:18px;color:#351044;margin:0;">إعلانات الأطباء</h2><p style="font-size:12px;color:#81758a;margin:2px 0 0;">معلومات وعروض منشورة بموافقة إدارة طبيبك</p></div>
+            </div>
+            <div id="doctorAdsPublicList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;"></div>
+        </section>
+
 
 
         <!-- =================================================
@@ -2583,6 +2591,9 @@ const doctorInfo =
 document.addEventListener("DOMContentLoaded", async () => {
 
     setMinimumDate();
+
+    // تحميل إعلانات الأطباء المعتمدة بشكل مستقل عن اختيار الطبيب.
+    loadPatientDoctorAds();
 
     // عرض قائمة الاختصاصات مباشرة عند فتح الصفحة
     renderSpecialties();
@@ -5037,6 +5048,42 @@ function stopPatientNotificationMonitor(){
 document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState === "visible"){ checkPatientNotifications(); }
 });
+
+/* =====================================================
+   APPROVED DOCTOR ADVERTISEMENTS
+   ===================================================== */
+async function loadPatientDoctorAds() {
+    const section=document.getElementById("doctorAdsPublicSection");
+    const list=document.getElementById("doctorAdsPublicList");
+    if(!section||!list)return;
+    try {
+        const response=await fetch("/api/doctor-ads",{headers:{"Accept":"application/json"},cache:"no-store"});
+        const data=await readJsonResponse(response);
+        if(!response.ok||!data.success)throw new Error(data.message||"تعذر تحميل الإعلانات");
+        const ads=Array.isArray(data.ads)?data.ads:[];
+        list.replaceChildren();
+        if(!ads.length){section.style.display="none";return;}
+        ads.forEach(ad=>{
+            const card=document.createElement("article");
+            card.style.cssText="background:#fff;border:1px solid #eadff0;border-radius:16px;padding:14px;box-shadow:0 5px 18px rgba(48,20,65,.05);";
+            if(ad.imageUrl){
+                const img=document.createElement("img");
+                img.src=ad.imageUrl;img.alt="صورة الإعلان";img.loading="lazy";img.referrerPolicy="no-referrer";
+                img.style.cssText="width:100%;height:160px;object-fit:cover;border-radius:11px;margin-bottom:10px;";
+                card.append(img);
+            }
+            const title=document.createElement("h3");title.textContent=ad.title||"إعلان طبي";title.style.cssText="font-size:16px;color:#351044;margin:0 0 7px;";
+            const desc=document.createElement("p");desc.textContent=ad.description||"";desc.style.cssText="font-size:13px;line-height:1.8;color:#665b70;white-space:pre-wrap;margin:0 0 10px;";
+            const doctor=document.createElement("div");doctor.style.cssText="border-top:1px solid #f0eaf3;padding-top:9px;font-size:12px;color:#6b3b82;font-weight:700;";
+            doctor.textContent=(ad.doctor?.name||"طبيب")+(ad.doctor?.specialty?" — "+ad.doctor.specialty:"");
+            card.append(title,desc,doctor);list.append(card);
+        });
+        section.style.display="block";
+    } catch(error) {
+        console.warn("Patient doctor ads:",error);
+        section.style.display="none";
+    }
+}
 
 /* =====================================================
    ESCAPE HTML

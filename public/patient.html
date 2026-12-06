@@ -1426,6 +1426,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
             .doctor-ads-marquee-message{display:block;width:100%;max-width:100%;margin-top:1px;text-align:right;white-space:normal;overflow-wrap:break-word;word-break:normal;line-height:1.55}
             .doctor-ads-marquee-hint{margin:6px 2px 0;text-align:center;color:#8a7b91;font-size:10px}
             @keyframes doctorAdsMoveUp{0%{transform:translateY(0)}}
+
+            .doctor-ads-marquee-item.admin-announcement{border:1px solid rgba(255,255,255,.22);border-right:4px solid var(--admin-ad-accent,#e4c36a);border-radius:13px;padding-right:13px;background:linear-gradient(115deg,var(--admin-ad-bg1,#102a50),var(--admin-ad-bg2,#1d4771));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+            .doctor-ads-marquee-item.admin-announcement .doctor-ads-marquee-item-icon{width:58px;height:58px;min-width:58px;object-fit:cover;border:2px solid var(--admin-ad-accent,#e4c36a);border-radius:12px;background:rgba(255,255,255,.12)}
+            .doctor-ads-marquee-item.admin-announcement .doctor-ads-marquee-doctor{color:var(--admin-ad-accent,#f4d98b);font-size:12px;font-weight:800}
+            .doctor-ads-marquee-item.admin-announcement .doctor-ads-marquee-title{color:#fff;font-size:15px;font-weight:800}
+            .doctor-ads-marquee-item.admin-announcement .doctor-ads-marquee-description{color:rgba(255,255,255,.94)}
+            .doctor-ads-marquee-item.admin-theme-teal{--admin-ad-bg1:#073f49;--admin-ad-bg2:#087b78;--admin-ad-accent:#9be6d8}
+            .doctor-ads-marquee-item.admin-theme-plum{--admin-ad-bg1:#351344;--admin-ad-bg2:#66317e;--admin-ad-accent:#e9c4ff}
+            .doctor-ads-marquee-item.admin-theme-amber{--admin-ad-bg1:#4b2c0b;--admin-ad-bg2:#93611a;--admin-ad-accent:#ffe0a0}
+            .doctor-ads-marquee-item.admin-theme-navy{--admin-ad-bg1:#102a50;--admin-ad-bg2:#1d4771;--admin-ad-accent:#e4c36a}
             @media(prefers-reduced-motion:reduce){.doctor-ads-marquee{height:auto;max-height:360px;overflow:auto}.doctor-ads-marquee-track{animation:none;transform:none}.doctor-ads-marquee-item{min-height:138px}}
         </style>
         <section id="doctorAdsPublicSection" aria-label="إعلانات الأطباء" style="display:none;margin:16px 0 22px;">
@@ -5099,29 +5109,51 @@ async function loadPatientDoctorAds() {
         const makeItem=(ad)=>{
             const item=document.createElement("div");
             item.className="doctor-ads-marquee-item";
-            const icon=document.createElement("span");
-            icon.className="doctor-ads-marquee-item-icon";
-            icon.textContent=ad.emoji||"🩺";
-            icon.setAttribute("aria-hidden","true");
             const copy=document.createElement("div");
             copy.className="doctor-ads-marquee-copy";
-            const doctor=document.createElement("strong");
-            doctor.className="doctor-ads-marquee-doctor";
-            const doctorName=String(ad.doctor?.name||"طبيب").replace(/^(?:الدكتور|دكتور|د\.)\s*/,"");
-            doctor.textContent="د. "+doctorName;
-            const specialtyText=String(ad.doctor?.specialty||ad.doctor?.speciality||ad.doctor?.specialization||"طبيب عام").trim();
-            doctor.textContent+=" — "+specialtyText;
-            const title=document.createElement("strong");
-            title.className="doctor-ads-marquee-title";
-            title.textContent=ad.title||"إعلان طبي";
-            const message=document.createElement("div");
-            message.className="doctor-ads-marquee-message";
-            const description=document.createElement("span");
-            description.className="doctor-ads-marquee-description";
-            description.textContent=ad.description ? " — "+ad.description : "";
-            message.append(title,description);
-            copy.append(doctor,message);
-            item.append(icon,copy);
+            const identity=document.createElement("strong");
+            identity.className="doctor-ads-marquee-doctor";
+            if(ad.type==="admin"){
+                item.classList.add("admin-announcement","admin-theme-"+(["navy","teal","plum","amber"].includes(ad.theme)?ad.theme:"navy"));
+                const image=document.createElement("img");
+                image.className="doctor-ads-marquee-item-icon";
+                image.src=ad.imageData||"";
+                image.alt="صورة إعلان الإدارة";
+                image.loading="lazy";
+                image.referrerPolicy="no-referrer";
+                identity.textContent="إعلان الإدارة";
+                const title=document.createElement("strong");
+                title.className="doctor-ads-marquee-title";
+                title.textContent=ad.title||"إعلان رسمي";
+                const message=document.createElement("div");
+                message.className="doctor-ads-marquee-message";
+                const description=document.createElement("span");
+                description.className="doctor-ads-marquee-description";
+                description.textContent=ad.description||"";
+                message.append(title,description);
+                copy.append(identity,message);
+                item.append(image,copy);
+            }else{
+                const icon=document.createElement("span");
+                icon.className="doctor-ads-marquee-item-icon";
+                icon.textContent=ad.emoji||"🩺";
+                icon.setAttribute("aria-hidden","true");
+                const doctorName=String(ad.doctor?.name||"طبيب").replace(/^(?:الدكتور|دكتور|د\.)\s*/,"");
+                identity.textContent="د. "+doctorName;
+                const specialtyText=String(ad.doctor?.specialty||ad.doctor?.speciality||ad.doctor?.specialization||"طبيب عام").trim();
+                identity.textContent+=" — "+specialtyText;
+                const title=document.createElement("strong");
+                title.className="doctor-ads-marquee-title";
+                title.textContent=ad.title||"إعلان طبي";
+                const message=document.createElement("div");
+                message.className="doctor-ads-marquee-message";
+                const description=document.createElement("span");
+                description.className="doctor-ads-marquee-description";
+                description.textContent=ad.description ? " — "+ad.description : "";
+                message.append(title,description);
+                copy.append(identity,message);
+                item.append(icon,copy);
+            }
             return item;
         };
         ads.forEach(ad=>list.append(makeItem(ad)));

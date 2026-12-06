@@ -279,7 +279,7 @@ function normalizeDatabase(database) {
             id: String(ad.id || crypto.randomBytes(12).toString("hex")),
             title: String(ad.title || "").trim().slice(0, 100),
             description: String(ad.description || "").trim().slice(0, 1000),
-            imageData: String(ad.imageData || "").slice(0, 500000),
+            icon: ["📢", "📣", "🩺", "🏥", "📅", "🔔", "⭐", "❤️"].includes(ad.icon) ? ad.icon : "📢",
             theme: ["navy", "teal", "plum", "amber"].includes(ad.theme) ? ad.theme : "navy",
             active: ad.active !== false,
             createdAt: String(ad.createdAt || new Date().toISOString()),
@@ -1846,7 +1846,7 @@ app.get("/api/doctor-ads", (req, res) => {
             type: "admin",
             title: ad.title,
             description: ad.description,
-            imageData: ad.imageData,
+            icon: ad.icon || "📢",
             theme: ad.theme,
             createdAt: ad.createdAt
         }));
@@ -6475,13 +6475,13 @@ app.get("/api/admin/patient-ads", checkAdminKey, (req, res) => {
 app.post("/api/admin/patient-ads", checkAdminKey, async (req, res) => {
     const title = String(req.body?.title || "").trim();
     const description = String(req.body?.description || "").trim();
-    const imageData = String(req.body?.imageData || "").trim();
+    const icon = String(req.body?.icon || "📢");
     const theme = String(req.body?.theme || "navy");
 
-    if (!title || !description || !imageData) {
+    if (!title || !description) {
         return res.status(400).json({
             success: false,
-            message: "العنوان والنص والصورة مطلوبة"
+            message: "عنوان الإعلان ونصه مطلوبان"
         });
     }
     if (title.length > 100 || description.length > 1000) {
@@ -6490,11 +6490,10 @@ app.post("/api/admin/patient-ads", checkAdminKey, async (req, res) => {
             message: "تجاوز الإعلان الحد المسموح للنص"
         });
     }
-    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(imageData) ||
-        imageData.length > 500000) {
+    if (!["📢", "📣", "🩺", "🏥", "📅", "🔔", "⭐", "❤️"].includes(icon)) {
         return res.status(400).json({
             success: false,
-            message: "الصورة غير صالحة أو حجمها كبير. اختر صورة أقل من 350 كيلوبايت."
+            message: "رمز الإعلان غير صالح"
         });
     }
     if (!["navy", "teal", "plum", "amber"].includes(theme)) {
@@ -6510,7 +6509,7 @@ app.post("/api/admin/patient-ads", checkAdminKey, async (req, res) => {
         id: crypto.randomBytes(12).toString("hex"),
         title,
         description,
-        imageData,
+        icon,
         theme,
         active: true,
         createdAt: now,

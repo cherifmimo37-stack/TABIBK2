@@ -1409,22 +1409,32 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
             .doctor-ads-live-label{margin-inline-start:auto;display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:20px;background:#fff1f1;border:1px solid #ffd0d0;color:#d51f32;font-size:11px;font-weight:900;box-shadow:0 3px 12px rgba(213,31,50,.08)}
             .doctor-ads-live-dot{width:8px;height:8px;border-radius:50%;background:#ed2338;box-shadow:0 0 0 3px rgba(237,35,56,.13),0 0 10px rgba(237,35,56,.7);animation:doctorAdsLivePulse 1.35s ease-in-out infinite}
             @keyframes doctorAdsLivePulse{0%,100%{opacity:1;box-shadow:0 0 0 3px rgba(237,35,56,.13),0 0 9px rgba(237,35,56,.55)}50%{opacity:.55;box-shadow:0 0 0 5px rgba(237,35,56,.08),0 0 15px rgba(237,35,56,.8)}}
-            .doctor-ads-marquee{direction:rtl;overflow:hidden;position:relative;width:100%;height:146px;background:radial-gradient(ellipse at 12% 8%,rgba(233,196,93,.20),transparent 38%),radial-gradient(ellipse at 88% 100%,rgba(150,83,177,.28),transparent 42%),linear-gradient(125deg,#1d0829 0%,#351044 48%,#55206b 100%);border:3px solid #d9b653;border-top-width:3px;border-bottom-width:3px;border-radius:17px;box-shadow:0 14px 34px rgba(33,8,45,.25),inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(233,196,93,.14);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);cursor:pointer;touch-action:pan-y;outline:none;isolation:isolate}
+            .doctor-ads-marquee{direction:rtl;overflow:hidden;position:relative;width:100%;min-height:146px;height:auto;background:radial-gradient(ellipse at 12% 8%,rgba(233,196,93,.20),transparent 38%),radial-gradient(ellipse at 88% 100%,rgba(150,83,177,.28),transparent 42%),linear-gradient(125deg,#1d0829 0%,#351044 48%,#55206b 100%);border:3px solid #d9b653;border-top-width:3px;border-bottom-width:3px;border-radius:17px;box-shadow:0 14px 34px rgba(33,8,45,.25),inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(233,196,93,.14);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);cursor:pointer;touch-action:pan-y;outline:none;isolation:isolate}
             .doctor-ads-marquee:focus-visible{outline:2px solid rgba(116,65,141,.28);outline-offset:3px;border-radius:14px}
             .doctor-ads-marquee-track{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:0;padding:0;animation-name:doctorAdsMoveUp;animation-duration:var(--doctor-ads-cycle,17s);animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform}
             .doctor-ads-marquee.is-paused .doctor-ads-marquee-track{animation-play-state:paused}
-            .doctor-ads-marquee-item{direction:rtl;display:flex;align-items:flex-start;gap:9px;width:100%;min-height:138px;box-sizing:border-box;padding:10px 14px 10px 68px;background:transparent;border:0;border-radius:12px;white-space:normal;box-shadow:none;position:relative}
+            .doctor-ads-marquee-item{direction:rtl;display:flex;align-items:flex-start;gap:9px;width:100%;min-height:138px;box-sizing:border-box;padding:12px 12px 12px 58px;background:transparent;border:0;border-radius:12px;white-space:normal;box-shadow:none;position:relative}
             .doctor-ads-marquee-item-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,rgba(226,189,89,.28),rgba(116,65,141,.52));border:1px solid rgba(226,189,89,.62);color:#ffe8a3;font-size:22px;box-shadow:0 5px 16px rgba(12,3,20,.18),inset 0 1px 0 rgba(255,255,255,.16)}
-            .doctor-ads-marquee-copy{min-width:0;flex:1 1 auto;width:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:1px;overflow-wrap:break-word;word-break:normal}
+            .doctor-ads-marquee-copy{min-width:0;flex:1 1 0;width:auto;max-width:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:1px;overflow-wrap:break-word;word-break:normal}
             .doctor-ads-important{position:absolute;left:16px;top:10px;z-index:3;display:inline-flex;align-items:center;gap:6px;padding:0;border:0;border-radius:0;background:transparent;color:#a9f5c9;font-family:"Cairo",sans-serif;font-size:11px;font-weight:800;line-height:1;white-space:nowrap;box-shadow:none;pointer-events:none}
             .doctor-ads-important-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#32e58a;box-shadow:0 0 0 3px rgba(50,229,138,.14),0 0 10px rgba(50,229,138,.85);animation:doctorAdsImportantPulse 1.15s ease-in-out infinite}
             @keyframes doctorAdsImportantPulse{0%,100%{opacity:1;box-shadow:0 0 0 3px rgba(50,229,138,.14),0 0 9px rgba(50,229,138,.75)}50%{opacity:.48;box-shadow:0 0 0 5px rgba(50,229,138,.08),0 0 15px rgba(50,229,138,.95)}}
             .doctor-ads-marquee-doctor{display:block;width:100%;max-width:100%;padding:0;border:0;border-radius:0;background:transparent;color:#f5dfaa;font-family:"Cairo",sans-serif;font-size:12px;font-weight:700;line-height:1.35;letter-spacing:0;white-space:normal;overflow-wrap:anywhere;text-shadow:0 1px 8px rgba(226,189,89,.18)}
             .doctor-ads-marquee-specialty{display:none}
             .doctor-ads-marquee-title{display:block;width:100%;margin:0;color:#ffe09a;font-family:"Cairo",sans-serif;font-size:14px;font-weight:700;line-height:1.5;letter-spacing:0;white-space:normal;overflow-wrap:break-word;text-shadow:0 1px 10px rgba(226,189,89,.16)}
-            .doctor-ads-marquee-description{display:block;width:100%;color:rgba(255,250,255,.94);font-size:12px;font-weight:400;line-height:1.75;letter-spacing:0;white-space:normal;overflow-wrap:break-word}
+            .doctor-ads-marquee-description{display:block;width:100%;max-width:100%;color:rgba(255,250,255,.94);font-size:12px;font-weight:400;line-height:1.75;letter-spacing:0;white-space:normal;overflow-wrap:anywhere;word-break:normal}
             .doctor-ads-marquee-message{display:block;width:100%;max-width:100%;margin-top:1px;text-align:right;white-space:normal;overflow-wrap:break-word;word-break:normal;line-height:1.55}
             .doctor-ads-marquee-hint{margin:6px 2px 0;text-align:center;color:#8a7b91;font-size:10px}
+            @media(max-width:480px){
+                .doctor-ads-marquee{border-radius:14px}
+                .doctor-ads-marquee-item{gap:7px;padding:12px 9px 12px 52px}
+                .doctor-ads-marquee-item-icon{width:36px;height:36px;flex:0 0 36px;font-size:19px}
+                .doctor-ads-marquee-item.admin-announcement .doctor-ads-marquee-item-icon{width:42px;height:42px;min-width:42px;flex-basis:42px;font-size:23px}
+                .doctor-ads-marquee-doctor{font-size:11px;line-height:1.45}
+                .doctor-ads-marquee-title{font-size:13px;line-height:1.5}
+                .doctor-ads-marquee-description{font-size:11px;line-height:1.7}
+                .doctor-ads-important{left:10px;top:9px;font-size:10px}
+            }
             @keyframes doctorAdsMoveUp{0%{transform:translateY(0)}}
 
             .doctor-ads-marquee-item.admin-announcement{border:1px solid rgba(255,255,255,.22);border-right:4px solid var(--admin-ad-accent,#e4c36a);border-radius:13px;padding-right:13px;background:linear-gradient(115deg,var(--admin-ad-bg1,#102a50),var(--admin-ad-bg2,#1d4771));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
@@ -5171,6 +5181,18 @@ async function loadPatientDoctorAds() {
                 doctorAdsAnimation=null;
             }
 
+            // Measure every complete ad at the current device width first.
+            // The tallest ad determines a shared slide height so no phone clips
+            // a long title, doctor name, or description.
+            cards.forEach(card=>{card.style.height="auto";});
+            let itemHeight=0;
+            cards.forEach(card=>{
+                itemHeight=Math.max(itemHeight,card.getBoundingClientRect().height);
+            });
+            if(itemHeight<=0)return;
+            cards.forEach(card=>{card.style.height=Math.ceil(itemHeight)+"px";});
+            marquee.style.height=Math.ceil(itemHeight+6)+"px";
+
             const offsets=[];
             let totalHeight=0;
             cards.forEach(card=>{
@@ -5179,7 +5201,7 @@ async function loadPatientDoctorAds() {
             });
             if(totalHeight<=0)return;
 
-            const holdSeconds=5;
+            const holdSeconds=10;
             const moveSeconds=0.65;
             const cycleSeconds=holdSeconds+moveSeconds;
             const totalSeconds=cards.length*cycleSeconds;

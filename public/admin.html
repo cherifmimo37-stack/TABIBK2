@@ -4710,22 +4710,22 @@ tbody tr:hover{
 
 <section class="section" id="section-patient-ads">
     <div class="card">
-        <div class="card-head"><div><h3><i class="fa-solid fa-bullhorn"></i> إعلانات الإدارة للمرضى</h3><p>انشر إعلاناً رسمياً بصورة وهوية لونية خاصة، وسيظهر مع إعلانات الأطباء في واجهة المريض.</p></div>
+        <div class="card-head"><div><h3><i class="fa-solid fa-bullhorn"></i> إعلانات الإدارة للمرضى</h3><p>انشر إعلاناً رسمياً برمز مميز وهوية لونية خاصة، وسيظهر مع إعلانات الأطباء في واجهة المريض.</p></div>
             <button class="btn btn-gold" type="button" onclick="loadAdminPatientAds()"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
         <form id="adminPatientAdForm" style="border:1px solid #e6dced;border-radius:16px;padding:18px;background:linear-gradient(145deg,#fff,#faf7fd);">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
                 <label style="display:grid;gap:7px;font-weight:700;color:#49205f;">عنوان الإعلان *
                     <input id="adminPatientAdTitle" maxlength="100" required placeholder="مثال: تحديثات وخدمات طبيبك" style="width:100%;padding:12px;border:1px solid #ded2e7;border-radius:10px;font:inherit;"></label>
+                <label style="display:grid;gap:7px;font-weight:700;color:#49205f;">رمز الإعلان *
+                    <select id="adminPatientAdIcon" style="width:100%;padding:12px;border:1px solid #ded2e7;border-radius:10px;font:inherit;">
+                        <option value="📢">📢 إعلان رسمي</option><option value="📣">📣 تنبيه مهم</option><option value="🩺">🩺 طبيبك</option><option value="🏥">🏥 خدمات صحية</option><option value="📅">📅 مواعيد وتحديثات</option><option value="🔔">🔔 إشعار</option><option value="⭐">⭐ خبر مميز</option><option value="❤️">❤️ رسالة توعوية</option>
+                    </select></label>
                 <label style="display:grid;gap:7px;font-weight:700;color:#49205f;">الهوية اللونية *
                     <select id="adminPatientAdTheme" style="width:100%;padding:12px;border:1px solid #ded2e7;border-radius:10px;font:inherit;">
                         <option value="navy">أزرق ملكي وذهبي</option><option value="teal">تركوازي طبي</option><option value="plum">بنفسجي ملكي</option><option value="amber">عنبر داكن</option>
                     </select></label></div>
             <label style="display:grid;gap:7px;margin-top:14px;font-weight:700;color:#49205f;">نص الإعلان *
                 <textarea id="adminPatientAdDescription" maxlength="1000" required rows="3" placeholder="اكتب رسالة الإدارة للمرضى..." style="width:100%;padding:12px;border:1px solid #ded2e7;border-radius:10px;font:inherit;resize:vertical;"></textarea></label>
-            <label style="display:grid;gap:7px;margin-top:14px;font-weight:700;color:#49205f;">صورة خاصة بالإدارة *
-                <input id="adminPatientAdImage" type="file" accept="image/jpeg,image/png,image/webp" required style="width:100%;padding:11px;border:1px dashed #bca8cc;border-radius:10px;background:#fff;">
-                <small style="color:#82758b;font-weight:500;">JPG أو PNG أو WEBP — الحد الأقصى 350 كيلوبايت.</small></label>
-            <img id="adminPatientAdPreview" alt="معاينة صورة إعلان الإدارة" hidden style="max-width:100%;max-height:190px;object-fit:contain;border-radius:12px;margin-top:12px;border:1px solid #e8deef;">
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;"><button class="btn btn-gold" id="adminPatientAdSubmit" type="submit"><i class="fa-solid fa-paper-plane"></i> نشر إعلان الإدارة</button><button class="btn" type="reset" style="background:#f3eef7;color:#54216d;">تفريغ الحقول</button></div>
         </form>
         <div id="adminPatientAdsCount" style="margin:18px 0 10px;color:#54216d;font-weight:800;"></div>
@@ -5274,50 +5274,24 @@ async function adminFetch(
 /* ============================================================
    ADMIN PATIENT ANNOUNCEMENTS
 ============================================================ */
-function readAdminAdImage(file) {
-    return new Promise((resolve, reject) => {
-        if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) return reject(new Error("اختر صورة JPG أو PNG أو WEBP."));
-        if (file.size > 350 * 1024) return reject(new Error("حجم الصورة يتجاوز 350 كيلوبايت."));
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ""));
-        reader.onerror = () => reject(new Error("تعذرت قراءة الصورة."));
-        reader.readAsDataURL(file);
-    });
-}
-const adminPatientAdImageInput = document.getElementById("adminPatientAdImage");
-const adminPatientAdPreview = document.getElementById("adminPatientAdPreview");
-if (adminPatientAdImageInput && adminPatientAdPreview) {
-    adminPatientAdImageInput.addEventListener("change", async () => {
-        const file = adminPatientAdImageInput.files?.[0];
-        if (!file) { adminPatientAdPreview.hidden = true; adminPatientAdPreview.removeAttribute("src"); return; }
-        try { adminPatientAdPreview.src = await readAdminAdImage(file); adminPatientAdPreview.hidden = false; }
-        catch (error) { adminPatientAdImageInput.value = ""; adminPatientAdPreview.hidden = true; showToast(error.message, "error"); }
-    });
-}
 const adminPatientAdForm = document.getElementById("adminPatientAdForm");
 if (adminPatientAdForm) {
     adminPatientAdForm.addEventListener("submit", async event => {
         event.preventDefault();
         const submit = document.getElementById("adminPatientAdSubmit");
         try {
-            const file = adminPatientAdImageInput?.files?.[0];
-            if (!file) throw new Error("أرفق صورة الإعلان أولاً.");
-            const imageData = await readAdminAdImage(file);
             submit.disabled = true;
             const result = await adminFetch("/api/admin/patient-ads", {method:"POST",body:{
                 title:document.getElementById("adminPatientAdTitle").value.trim(),
                 description:document.getElementById("adminPatientAdDescription").value.trim(),
-                theme:document.getElementById("adminPatientAdTheme").value,
-                imageData
+                icon:document.getElementById("adminPatientAdIcon").value,
+                theme:document.getElementById("adminPatientAdTheme").value
             }});
             showToast(result.message || "تم نشر الإعلان", "success");
             adminPatientAdForm.reset();
             await loadAdminPatientAds();
         } catch (error) { showToast(error.message || "تعذر نشر الإعلان", "error"); }
         finally { if (submit) submit.disabled = false; }
-    });
-    adminPatientAdForm.addEventListener("reset", () => {
-        if (adminPatientAdPreview) { adminPatientAdPreview.hidden = true; adminPatientAdPreview.removeAttribute("src"); }
     });
 }
 async function loadAdminPatientAds() {
@@ -5335,11 +5309,11 @@ async function loadAdminPatientAds() {
             const title=document.createElement("h3"); title.textContent=ad.title; title.style.color="#45205d";
             const status=document.createElement("strong"); status.textContent=ad.active?"منشور":"متوقف"; status.style.color=ad.active?"#16834f":"#98712d"; heading.append(title,status);
             const desc=document.createElement("p"); desc.textContent=ad.description; desc.style.cssText="white-space:pre-wrap;line-height:1.8;margin:10px 0;";
-            const img=document.createElement("img"); img.src=ad.imageData; img.alt="صورة إعلان الإدارة"; img.loading="lazy"; img.style.cssText="display:block;max-width:100%;max-height:190px;object-fit:contain;border-radius:10px;margin-top:10px;";
+            const icon=document.createElement("span"); icon.textContent=ad.icon||"📢"; icon.setAttribute("aria-hidden","true"); icon.style.cssText="display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#f5e8c4,#ead7a1);font-size:27px;margin-top:10px;";
             const actions=document.createElement("div"); actions.style.cssText="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;";
             const toggle=document.createElement("button"); toggle.type="button"; toggle.className="btn btn-gold"; toggle.textContent=ad.active?"إيقاف الإعلان":"إعادة النشر"; toggle.onclick=()=>setAdminPatientAdActive(ad.id,!ad.active);
             const remove=document.createElement("button"); remove.type="button"; remove.className="btn"; remove.textContent="حذف"; remove.style.cssText="background:#fff0f0;color:#a12626;border:1px solid #efcccc;"; remove.onclick=()=>deleteAdminPatientAd(ad.id);
-            actions.append(toggle,remove); card.append(heading,desc,img,actions); box.append(card);
+            actions.append(toggle,remove); card.append(heading,icon,desc,actions); box.append(card);
         });
     } catch(error) { box.textContent=error.message || "تعذر تحميل إعلانات الإدارة."; }
 }

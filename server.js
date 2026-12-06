@@ -1826,6 +1826,8 @@ app.get("/api/doctor-ads", (req, res) => {
                 emoji: ad.emoji || "🩺",
                 title: ad.title,
                 description: ad.description,
+                startDate: ad.startDate,
+                endDate: ad.endDate,
                 doctor: {
                     id: doctor.id,
                     name: doctor.name,

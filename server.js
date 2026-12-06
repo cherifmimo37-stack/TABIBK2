@@ -213,7 +213,8 @@ function createEmptyDatabase() {
 
         notifications: [],
 
-        doctorAds: []
+        doctorAds: [],
+        adminAds: []
     };
 }
 
@@ -266,6 +267,24 @@ function normalizeDatabase(database) {
     if (!Array.isArray(database.doctorAds)) {
         database.doctorAds = [];
     }
+
+    if (!Array.isArray(database.adminAds)) {
+        database.adminAds = [];
+    }
+
+    database.adminAds = database.adminAds
+        .filter(ad => ad && typeof ad === "object")
+        .map(ad => ({
+            ...ad,
+            id: String(ad.id || crypto.randomBytes(12).toString("hex")),
+            title: String(ad.title || "").trim().slice(0, 100),
+            description: String(ad.description || "").trim().slice(0, 1000),
+            imageData: String(ad.imageData || "").slice(0, 500000),
+            theme: ["navy", "teal", "plum", "amber"].includes(ad.theme) ? ad.theme : "navy",
+            active: ad.active !== false,
+            createdAt: String(ad.createdAt || new Date().toISOString()),
+            updatedAt: String(ad.updatedAt || ad.createdAt || new Date().toISOString())
+        }));
 
     database.doctorAds = database.doctorAds
         .filter(ad => ad && typeof ad === "object")
@@ -1786,28 +1805,24 @@ app.get("/api/doctor-ads", (req, res) => {
     const dateValues = Object.fromEntries(dateParts.map(part => [part.type, part.value]));
     const today = dateValues.year + "-" + dateValues.month + "-" + dateValues.day;
 
-    const ads = database.doctorAds
+    const doctorAds = database.doctorAds
         .filter(ad => {
             const doctor = database.doctors.find(
                 item => Number(item.id) === Number(ad.doctorId)
             );
-
-            return (
-                ad.status === "approved" &&
+            return ad.status === "approved" &&
                 ad.startDate <= today &&
                 ad.endDate >= today &&
                 doctor &&
-                doctor.active !== false
-            );
+                doctor.active !== false;
         })
-        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
         .map(ad => {
             const doctor = database.doctors.find(
                 item => Number(item.id) === Number(ad.doctorId)
             );
-
             return {
                 id: ad.id,
+                type: "doctor",
                 emoji: ad.emoji || "🩺",
                 title: ad.title,
                 description: ad.description,
@@ -1819,9 +1834,25 @@ app.get("/api/doctor-ads", (req, res) => {
                     specialty: doctor.specialty,
                     wilaya: doctor.wilaya,
                     municipality: doctor.municipality
-                }
+                },
+                createdAt: ad.createdAt
             };
         });
+
+    const adminAds = database.adminAds
+        .filter(ad => ad.active === true)
+        .map(ad => ({
+            id: ad.id,
+            type: "admin",
+            title: ad.title,
+            description: ad.description,
+            imageData: ad.imageData,
+            theme: ad.theme,
+            createdAt: ad.createdAt
+        }));
+
+    const ads = [...doctorAds, ...adminAds]
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
     return res.json({ success: true, ads });
 });
@@ -6428,6 +6459,132 @@ app.get("/api/admin/doctor-ads", checkAdminKey, (req, res) => {
         .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
     return res.json({ success: true, ads });
+});
+
+// ============================================================
+// ADMIN - PATIENT-FACING ADMIN ANNOUNCEMENTS
+// ============================================================
+app.get("/api/admin/patient-ads", checkAdminKey, (req, res) => {
+    const database = readDatabase();
+    const ads = [...database.adminAds].sort(
+        (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+    );
+    return res.json({ success: true, ads });
+});
+
+app.post("/api/admin/patient-ads", checkAdminKey, async (req, res) => {
+    const title = String(req.body?.title || "").trim();
+    const description = String(req.body?.description || "").trim();
+    const imageData = String(req.body?.imageData || "").trim();
+    const theme = String(req.body?.theme || "navy");
+
+    if (!title || !description || !imageData) {
+        return res.status(400).json({
+            success: false,
+            message: "العنوان والنص والصورة مطلوبة"
+        });
+    }
+    if (title.length > 100 || description.length > 1000) {
+        return res.status(400).json({
+            success: false,
+            message: "تجاوز الإعلان الحد المسموح للنص"
+        });
+    }
+    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(imageData) ||
+        imageData.length > 500000) {
+        return res.status(400).json({
+            success: false,
+            message: "الصورة غير صالحة أو حجمها كبير. اختر صورة أقل من 350 كيلوبايت."
+        });
+    }
+    if (!["navy", "teal", "plum", "amber"].includes(theme)) {
+        return res.status(400).json({
+            success: false,
+            message: "لون الإعلان غير صالح"
+        });
+    }
+
+    const database = readDatabase();
+    const now = new Date().toISOString();
+    const ad = {
+        id: crypto.randomBytes(12).toString("hex"),
+        title,
+        description,
+        imageData,
+        theme,
+        active: true,
+        createdAt: now,
+        updatedAt: now
+    };
+    database.adminAds.unshift(ad);
+
+    const saveResult = await saveDatabase(database);
+    if (saveResult === false) {
+        return res.status(500).json({
+            success: false,
+            message: "تعذر حفظ إعلان الإدارة"
+        });
+    }
+    return res.status(201).json({
+        success: true,
+        message: "تم نشر إعلان الإدارة",
+        ad
+    });
+});
+
+app.patch("/api/admin/patient-ads/:id", checkAdminKey, async (req, res) => {
+    if (typeof req.body?.active !== "boolean") {
+        return res.status(400).json({
+            success: false,
+            message: "حالة الإعلان غير صالحة"
+        });
+    }
+    const database = readDatabase();
+    const ad = database.adminAds.find(
+        item => String(item.id) === String(req.params.id)
+    );
+    if (!ad) {
+        return res.status(404).json({
+            success: false,
+            message: "الإعلان غير موجود"
+        });
+    }
+    ad.active = req.body.active;
+    ad.updatedAt = new Date().toISOString();
+    const saveResult = await saveDatabase(database);
+    if (saveResult === false) {
+        return res.status(500).json({
+            success: false,
+            message: "تعذر تحديث حالة الإعلان"
+        });
+    }
+    return res.json({
+        success: true,
+        message: ad.active ? "تم تفعيل الإعلان" : "تم إيقاف الإعلان",
+        ad
+    });
+});
+
+app.delete("/api/admin/patient-ads/:id", checkAdminKey, async (req, res) => {
+    const database = readDatabase();
+    const index = database.adminAds.findIndex(
+        item => String(item.id) === String(req.params.id)
+    );
+    if (index < 0) {
+        return res.status(404).json({
+            success: false,
+            message: "الإعلان غير موجود"
+        });
+    }
+    database.adminAds.splice(index, 1);
+    const saveResult = await saveDatabase(database);
+    if (saveResult === false) {
+        return res.status(500).json({
+            success: false,
+            message: "تعذر حذف الإعلان"
+        });
+    }
+    return res.json({ success: true, message: "تم حذف الإعلان" });
 });
 
 app.patch("/api/admin/doctor-ads/:id", checkAdminKey, async (req, res) => {

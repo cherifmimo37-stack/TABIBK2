@@ -198,7 +198,60 @@ async function main() {
     result = await request("/api/doctor/login", { method: "POST", body: { phone: "0555000003", password: PASSWORD } });
     assert(result.status === 200 && result.data.success === true, "Admin-created doctor should be able to log in with the configured password");
 
-    console.log("PASS: admin key, legacy password migration, registration, password hashing/login, approval/rejection, status preservation, deactivation/reactivation, password reset, and admin doctor creation");
+    // Admin-managed patient announcements: authorization, validation, CRUD, and public feed.
+    result = await request("/api/admin/patient-ads");
+    assert(result.status === 401, "Admin patient-announcements endpoint should reject missing admin key");
+
+    result = await request("/api/admin/patient-ads", { key: ADMIN_KEY });
+    assert(result.status === 200 && Array.isArray(result.data.ads), "Admin should list patient announcements");
+
+    const testImage = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/X6kAAAAASUVORK5CYII=";
+    result = await request("/api/admin/patient-ads", {
+        method: "POST",
+        key: ADMIN_KEY,
+        body: { title: "CI Admin Announcement", description: "Announcement feed smoke test", imageData: testImage, theme: "teal" }
+    });
+    assert(result.status === 201 && result.data.success === true && result.data.ad?.id, "Admin should create a patient announcement");
+    const adminAdId = result.data.ad.id;
+    assert(result.data.ad.active === true && result.data.ad.theme === "teal", "New admin announcement should be active with its selected theme");
+
+    result = await request("/api/doctor-ads");
+    assert(result.status === 200 && result.data.ads.some(ad => ad.id === adminAdId && ad.type === "admin" && ad.imageData === testImage), "Active admin announcement should appear in the public patient ads feed with its image");
+
+    result = await request(`/api/admin/patient-ads/${adminAdId}`, {
+        method: "PATCH",
+        key: ADMIN_KEY,
+        body: { active: false }
+    });
+    assert(result.status === 200 && result.data.ad.active === false, "Admin should be able to deactivate a patient announcement");
+
+    result = await request("/api/doctor-ads");
+    assert(result.status === 200 && !result.data.ads.some(ad => ad.id === adminAdId), "Deactivated admin announcement should disappear from the public patient feed");
+
+    result = await request(`/api/admin/patient-ads/${adminAdId}`, {
+        method: "PATCH",
+        key: ADMIN_KEY,
+        body: { active: true }
+    });
+    assert(result.status === 200 && result.data.ad.active === true, "Admin should be able to reactivate a patient announcement");
+
+    result = await request("/api/admin/patient-ads", {
+        method: "POST",
+        key: ADMIN_KEY,
+        body: { title: "Invalid Theme", description: "Should be rejected", imageData: testImage, theme: "invalid-theme" }
+    });
+    assert(result.status === 400, "Admin announcement API should reject unsupported color themes");
+
+    result = await request(`/api/admin/patient-ads/${adminAdId}`, {
+        method: "DELETE",
+        key: ADMIN_KEY
+    });
+    assert(result.status === 200 && result.data.success === true, "Admin should be able to delete a patient announcement");
+
+    result = await request("/api/doctor-ads");
+    assert(result.status === 200 && !result.data.ads.some(ad => ad.id === adminAdId), "Deleted admin announcement should no longer appear in the public patient feed");
+
+    console.log("PASS: admin key, legacy password migration, registration, password hashing/login, approval/rejection, status preservation, deactivation/reactivation, password reset, admin doctor creation, and admin patient-announcement authorization/validation/CRUD/public-feed lifecycle");
 }
 
 main().catch(error => {

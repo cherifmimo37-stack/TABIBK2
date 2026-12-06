@@ -279,6 +279,7 @@ function normalizeDatabase(database) {
             id: String(ad.id || crypto.randomBytes(12).toString("hex")),
             title: String(ad.title || "").trim().slice(0, 100),
             description: String(ad.description || "").trim().slice(0, 1000),
+            imageData: undefined,
             icon: ["📢", "📣", "🩺", "🏥", "📅", "🔔", "⭐", "❤️"].includes(ad.icon) ? ad.icon : "📢",
             theme: ["navy", "teal", "plum", "amber"].includes(ad.theme) ? ad.theme : "navy",
             active: ad.active !== false,

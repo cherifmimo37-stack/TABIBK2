@@ -1436,7 +1436,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
             .doctor-ads-marquee-item.admin-theme-plum{--admin-ad-bg1:#351344;--admin-ad-bg2:#66317e;--admin-ad-accent:#e9c4ff}
             .doctor-ads-marquee-item.admin-theme-amber{--admin-ad-bg1:#4b2c0b;--admin-ad-bg2:#93611a;--admin-ad-accent:#ffe0a0}
             .doctor-ads-marquee-item.admin-theme-navy{--admin-ad-bg1:#102a50;--admin-ad-bg2:#1d4771;--admin-ad-accent:#e4c36a}
-            @media(prefers-reduced-motion:reduce){.doctor-ads-marquee{height:auto;max-height:360px;overflow:auto}.doctor-ads-marquee-track{animation:none;transform:none}.doctor-ads-marquee-item{min-height:138px}}
+            /* Keep the patient ad carousel animated even when the device requests reduced motion. */
         </style>
         <section id="doctorAdsPublicSection" aria-label="إعلانات الأطباء" style="display:none;margin:16px 0 22px;">
             <div class="doctor-ads-marquee-heading">

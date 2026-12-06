@@ -5160,9 +5160,17 @@ async function loadPatientDoctorAds() {
         marquee.setAttribute("aria-pressed","false");
         section.style.display="block";
 
+        let doctorAdsAnimation=null;
+        let doctorAdsResizeObserver=null;
         const applyDoctorAdsMotion=()=>{
             const cards=Array.from(list.children).slice(0,ads.length);
             if(!cards.length)return;
+
+            if(doctorAdsAnimation){
+                doctorAdsAnimation.cancel();
+                doctorAdsAnimation=null;
+            }
+
             const offsets=[];
             let totalHeight=0;
             cards.forEach(card=>{
@@ -5170,42 +5178,75 @@ async function loadPatientDoctorAds() {
                 totalHeight+=card.getBoundingClientRect().height;
             });
             if(totalHeight<=0)return;
+
             const holdSeconds=5;
             const moveSeconds=0.65;
             const cycleSeconds=holdSeconds+moveSeconds;
             const totalSeconds=cards.length*cycleSeconds;
-            const frames=[];
+            const keyframes=[];
+
             cards.forEach((card,index)=>{
                 const start=index*cycleSeconds;
                 const holdEnd=start+holdSeconds;
                 const moveEnd=start+cycleSeconds;
                 const from=offsets[index];
                 const to=index+1<cards.length?offsets[index+1]:totalHeight;
-                const startPct=(start/totalSeconds)*100;
-                const holdPct=(holdEnd/totalSeconds)*100;
-                const movePct=(moveEnd/totalSeconds)*100;
-                frames.push(`${startPct.toFixed(4)}%,${holdPct.toFixed(4)}%{transform:translateY(-${from.toFixed(2)}px)}`);
-                frames.push(`${movePct.toFixed(4)}%{transform:translateY(-${to.toFixed(2)}px)}`);
+
+                keyframes.push({
+                    transform:`translate3d(0,-${from.toFixed(2)}px,0)`,
+                    offset:start/totalSeconds
+                });
+                keyframes.push({
+                    transform:`translate3d(0,-${from.toFixed(2)}px,0)`,
+                    offset:holdEnd/totalSeconds
+                });
+                keyframes.push({
+                    transform:`translate3d(0,-${to.toFixed(2)}px,0)`,
+                    offset:moveEnd/totalSeconds
+                });
             });
-            let motionStyle=document.getElementById("doctorAdsDynamicMotion");
-            if(!motionStyle){
-                motionStyle=document.createElement("style");
-                motionStyle.id="doctorAdsDynamicMotion";
-                document.head.appendChild(motionStyle);
-            }
-            motionStyle.textContent=`@keyframes doctorAdsMoveUp{${frames.join("")}}`;
+
+            // Use the Web Animations API so Android WebView does not depend
+            // on dynamically inserted CSS keyframes being picked up mid-frame.
+            list.style.animation="none";
             list.style.setProperty("--doctor-ads-cycle",totalSeconds+"s");
+            doctorAdsAnimation=list.animate(keyframes,{
+                duration:totalSeconds*1000,
+                iterations:Infinity,
+                easing:"linear"
+            });
+            if(marquee.classList.contains("is-paused")){
+                doctorAdsAnimation.pause();
+            }
         };
-        requestAnimationFrame(applyDoctorAdsMotion);
+
+        const scheduleDoctorAdsMotion=()=>{
+            requestAnimationFrame(()=>requestAnimationFrame(applyDoctorAdsMotion));
+        };
+        scheduleDoctorAdsMotion();
+        if(document.fonts&&document.fonts.ready){
+            document.fonts.ready.then(scheduleDoctorAdsMotion).catch(()=>{});
+        }
+        if(doctorAdsResizeObserver){
+            doctorAdsResizeObserver.disconnect();
+        }
+        doctorAdsResizeObserver=new ResizeObserver(scheduleDoctorAdsMotion);
+        Array.from(list.children).slice(0,ads.length).forEach(card=>{
+            doctorAdsResizeObserver.observe(card);
+        });
         if(marquee._doctorAdsResizeHandler){
             window.removeEventListener("resize",marquee._doctorAdsResizeHandler);
         }
-        marquee._doctorAdsResizeHandler=applyDoctorAdsMotion;
+        marquee._doctorAdsResizeHandler=scheduleDoctorAdsMotion;
         window.addEventListener("resize",marquee._doctorAdsResizeHandler,{passive:true});
 
         marquee.onclick=()=>{
             const paused=marquee.classList.toggle("is-paused");
             marquee.setAttribute("aria-pressed",String(paused));
+            if(doctorAdsAnimation){
+                if(paused)doctorAdsAnimation.pause();
+                else doctorAdsAnimation.play();
+            }
         };
         marquee.onkeydown=(event)=>{
             if(event.key==="Enter"||event.key===" "){

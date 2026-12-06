@@ -205,18 +205,17 @@ async function main() {
     result = await request("/api/admin/patient-ads", { key: ADMIN_KEY });
     assert(result.status === 200 && Array.isArray(result.data.ads), "Admin should list patient announcements");
 
-    const testImage = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/X6kAAAAASUVORK5CYII=";
     result = await request("/api/admin/patient-ads", {
         method: "POST",
         key: ADMIN_KEY,
-        body: { title: "CI Admin Announcement", description: "Announcement feed smoke test", imageData: testImage, theme: "teal" }
+        body: { title: "CI Admin Announcement", description: "Announcement feed smoke test", icon: "📣", theme: "teal" }
     });
     assert(result.status === 201 && result.data.success === true && result.data.ad?.id, "Admin should create a patient announcement");
     const adminAdId = result.data.ad.id;
-    assert(result.data.ad.active === true && result.data.ad.theme === "teal", "New admin announcement should be active with its selected theme");
+    assert(result.data.ad.active === true && result.data.ad.theme === "teal" && result.data.ad.icon === "📣", "New admin announcement should be active with its selected theme and icon");
 
     result = await request("/api/doctor-ads");
-    assert(result.status === 200 && result.data.ads.some(ad => ad.id === adminAdId && ad.type === "admin" && ad.imageData === testImage), "Active admin announcement should appear in the public patient ads feed with its image");
+    assert(result.status === 200 && result.data.ads.some(ad => ad.id === adminAdId && ad.type === "admin" && ad.icon === "📣" && !("imageData" in ad)), "Active admin announcement should appear in the public patient ads feed with its icon and no image");
 
     result = await request(`/api/admin/patient-ads/${adminAdId}`, {
         method: "PATCH",
@@ -238,9 +237,16 @@ async function main() {
     result = await request("/api/admin/patient-ads", {
         method: "POST",
         key: ADMIN_KEY,
-        body: { title: "Invalid Theme", description: "Should be rejected", imageData: testImage, theme: "invalid-theme" }
+        body: { title: "Invalid Theme", description: "Should be rejected", icon: "📢", theme: "invalid-theme" }
     });
     assert(result.status === 400, "Admin announcement API should reject unsupported color themes");
+
+    result = await request("/api/admin/patient-ads", {
+        method: "POST",
+        key: ADMIN_KEY,
+        body: { title: "Invalid Icon", description: "Should be rejected", icon: "🚀", theme: "navy" }
+    });
+    assert(result.status === 400, "Admin announcement API should reject unsupported icons");
 
     result = await request(`/api/admin/patient-ads/${adminAdId}`, {
         method: "DELETE",

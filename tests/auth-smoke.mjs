@@ -129,6 +129,55 @@ async function main() {
 
     result = await request("/api/doctor/login", { method: "POST", body: { phone: "0555000001", password: PASSWORD } });
     assert(result.status === 200 && result.data.success === true && result.data.token, "Approved doctor should log in with correct password");
+    const professionalToken = result.data.token;
+
+    result = await request("/api/doctor/profile", {
+        method: "PUT",
+        token: professionalToken,
+        body: {
+            clinicName: "CI Professional Clinic",
+            address: "Test Street, Oued Rhiou",
+            bio: "Professional profile test",
+            consultationPrice: "1800",
+            experienceYears: "12",
+            services: ["Consultation", "Follow-up"],
+            photoUrl: "https://example.com/doctor.jpg"
+        }
+    });
+    assert(result.status === 200 && result.data.doctor.photoUrl === "https://example.com/doctor.jpg", "Doctor should save a secure profile photo URL");
+    assert(result.data.doctor.clinicName === "CI Professional Clinic", "Professional profile details should persist");
+
+    result = await request("/api/doctor/profile", {
+        method: "PUT",
+        token: professionalToken,
+        body: { photoUrl: "javascript:alert(1)" }
+    });
+    assert(result.status === 400, "Doctor profile should reject unsafe photo URLs");
+
+    result = await request("/api/doctor/dashboard-stats", { token: professionalToken });
+    assert(result.status === 200 && result.data.success === true &&
+        typeof result.data.stats.totalAppointments === "number" &&
+        typeof result.data.stats.completedAppointments === "number",
+        "Doctor dashboard statistics should be available only to the authenticated doctor");
+
+    result = await request("/api/admin/doctors/" + doctorId + "/verification", {
+        method: "PATCH",
+        key: ADMIN_KEY,
+        body: { verified: true }
+    });
+    assert(result.status === 200 && result.data.doctor.verified === true, "Admin should verify an active approved doctor");
+
+    result = await request("/api/doctors/" + doctorId);
+    assert(result.status === 200 && result.data.doctor.verified === true &&
+        result.data.doctor.photoUrl === "https://example.com/doctor.jpg",
+        "Public doctor profile should expose the verified badge and photo URL");
+
+    result = await request("/api/admin/doctors/" + doctorId + "/verification", {
+        method: "PATCH",
+        key: ADMIN_KEY,
+        body: { verified: false }
+    });
+    assert(result.status === 200 && result.data.doctor.verified === false, "Admin should be able to revoke doctor verification");
 
     result = await request(`/api/admin/doctors/${doctorId}`, {
         method: "PUT",

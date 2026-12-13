@@ -25585,5 +25585,27 @@ if (
 
         
 </style>
+<script>
+/* فتح نموذج تسجيل الطبيب عند القدوم من صفحة استقطاب الأطباء */
+(function () {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("register") !== "1") return;
+
+    function openRegistrationWhenReady() {
+        if (typeof window.openDoctorRegistration === "function") {
+            window.openDoctorRegistration();
+            return;
+        }
+        window.setTimeout(openRegistrationWhenReady, 100);
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", openRegistrationWhenReady, { once: true });
+    } else {
+        openRegistrationWhenReady();
+    }
+})();
+</script>
+
 </body>
 </html>

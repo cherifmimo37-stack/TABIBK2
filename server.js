@@ -2158,7 +2158,7 @@ app.get(
         res.json({
             success: true,
             doctor:
-                cleanDoctor(
+                cleanPublicDoctor(
                     doctor
                 )
         });

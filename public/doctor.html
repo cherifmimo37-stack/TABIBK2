@@ -10715,6 +10715,48 @@ transition: none;
 
                         </div>
 
+<div class="card account-info doctor-professional-profile-card" id="doctorProfessionalProfileCard" style="grid-column:1/-1;">
+    <div class="section-heading">
+        <div class="section-icon"><i class="fa-solid fa-id-card-clip"></i></div>
+        <div><h2>ملفي المهني</h2><p>أكمل معلومات عيادتك حتى يتعرف المرضى على خدماتك قبل الحجز</p></div>
+    </div>
+    <div style="margin:18px 0 20px;padding:14px 16px;border-radius:14px;background:#f7f1fb;border:1px solid #eadcf4;">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:9px;">
+            <strong style="font-size:13px;color:#49316f;">اكتمال الملف المهني</strong>
+            <strong id="doctorProfileCompletenessText" style="font-size:13px;color:#9a7426;">0%</strong>
+        </div>
+        <div style="height:8px;border-radius:20px;background:#e8deef;overflow:hidden;"><div id="doctorProfileCompletenessBar" style="height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#6d3290,#d2aa4d);transition:width .25s ease;"></div></div>
+        <small style="display:block;margin-top:8px;color:#766b7e;">الملف المكتمل يساعد المرضى على التعرف على خبرتك وخدماتك.</small>
+    </div>
+    <form id="doctorProfessionalProfileForm" onsubmit="saveDoctorProfessionalProfile(event)">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;">
+            <label style="display:grid;gap:7px;font-size:13px;font-weight:700;color:#51415d;">اسم العيادة أو المؤسسة
+                <input id="doctorClinicName" type="text" maxlength="120" placeholder="مثال: عيادة الشفاء" style="width:100%;padding:12px;border:1px solid #e4d8eb;border-radius:11px;background:#fff;">
+            </label>
+            <label style="display:grid;gap:7px;font-size:13px;font-weight:700;color:#51415d;">سعر الاستشارة (دج)
+                <input id="doctorConsultationPrice" type="number" min="0" max="1000000" step="50" inputmode="numeric" placeholder="مثال: 2000" style="width:100%;padding:12px;border:1px solid #e4d8eb;border-radius:11px;background:#fff;">
+            </label>
+            <label style="display:grid;gap:7px;font-size:13px;font-weight:700;color:#51415d;">سنوات الخبرة
+                <input id="doctorExperienceYears" type="number" min="0" max="70" step="1" inputmode="numeric" placeholder="مثال: 10" style="width:100%;padding:12px;border:1px solid #e4d8eb;border-radius:11px;background:#fff;">
+            </label>
+            <label style="display:grid;gap:7px;font-size:13px;font-weight:700;color:#51415d;">العنوان التفصيلي للعيادة
+                <input id="doctorClinicAddress" type="text" maxlength="240" placeholder="الشارع، الحي، معلم قريب..." style="width:100%;padding:12px;border:1px solid #e4d8eb;border-radius:11px;background:#fff;">
+            </label>
+        </div>
+        <label style="display:grid;gap:7px;margin-top:15px;font-size:13px;font-weight:700;color:#51415d;">نبذة مهنية عن الطبيب
+            <textarea id="doctorProfessionalBio" rows="4" maxlength="800" placeholder="عرّف المرضى بتكوينك وخبرتك وطريقة التكفل..." style="width:100%;padding:12px;border:1px solid #e4d8eb;border-radius:11px;background:#fff;resize:vertical;"></textarea>
+        </label>
+        <label style="display:grid;gap:7px;margin-top:15px;font-size:13px;font-weight:700;color:#51415d;">الخدمات والفحوصات التي تقدمها (كل خدمة في سطر)
+            <textarea id="doctorProfessionalServices" rows="4" maxlength="900" placeholder="استشارات طبية عامة&#10;متابعة الأمراض المزمنة&#10;فحوصات..." style="width:100%;padding:12px;border:1px solid #e4d8eb;border-radius:11px;background:#fff;resize:vertical;"></textarea>
+        </label>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;">
+            <button type="submit" id="saveDoctorProfessionalProfileButton" class="action-button" style="background:linear-gradient(135deg,#542276,#75409a);color:#fff;border:0;padding:12px 20px;border-radius:11px;font-weight:800;"><i class="fa-solid fa-floppy-disk"></i> حفظ الملف المهني</button>
+            <span id="doctorProfessionalProfileStatus" role="status" aria-live="polite" style="font-size:12px;color:#75677e;"></span>
+        </div>
+        <small style="display:block;margin-top:12px;color:#887d90;line-height:1.8;">يمكنك تحديث هذه المعلومات في أي وقت. لن تتغير كلمة المرور أو حالة اعتماد حسابك.</small>
+    </form>
+</div>
+
 <div class="card account-info" id="accountSecuritySettings">
 
     <!-- HEADER -->
@@ -13147,8 +13189,99 @@ function renderDoctorProfile() {
     }
 
     // تحديث صورة الطبيب في القائمة والملف الشخصي إن كانت محفوظة بالحساب.
+    renderDoctorProfessionalProfileForm();
+
     syncDoctorAvatarImages();
 
+}
+
+function renderDoctorProfessionalProfileForm() {
+    if (!currentDoctor) return;
+
+    const values = {
+        doctorClinicName: currentDoctor.clinicName || "",
+        doctorConsultationPrice: currentDoctor.consultationPrice ?? "",
+        doctorExperienceYears: currentDoctor.experienceYears ?? "",
+        doctorClinicAddress: currentDoctor.address || "",
+        doctorProfessionalBio: currentDoctor.bio || "",
+        doctorProfessionalServices: Array.isArray(currentDoctor.services)
+            ? currentDoctor.services.join("\n")
+            : (currentDoctor.services || "")
+    };
+
+    Object.entries(values).forEach(([id, value]) => {
+        const field = $(id);
+        if (field && document.activeElement !== field) field.value = value;
+    });
+
+    const completed = [
+        currentDoctor.clinicName,
+        currentDoctor.address,
+        currentDoctor.bio,
+        currentDoctor.consultationPrice,
+        currentDoctor.experienceYears,
+        Array.isArray(currentDoctor.services) ? currentDoctor.services.length : 0
+    ].filter(value => value !== undefined && value !== null && String(value).trim() !== "").length;
+
+    const percent = Math.round((completed / 6) * 100);
+    const label = $("doctorProfileCompletenessText");
+    const bar = $("doctorProfileCompletenessBar");
+    if (label) label.textContent = percent + "%";
+    if (bar) bar.style.width = percent + "%";
+}
+
+async function saveDoctorProfessionalProfile(event) {
+    if (event) event.preventDefault();
+    const button = $("saveDoctorProfessionalProfileButton");
+    const status = $("doctorProfessionalProfileStatus");
+    if (button && button.disabled) return;
+
+    const original = button ? button.innerHTML : "";
+    const services = String($("doctorProfessionalServices")?.value || "")
+        .split(/\r?\n/)
+        .map(item => item.trim())
+        .filter(Boolean);
+
+    if (services.length > 10) {
+        if (status) status.textContent = "يمكن إضافة 10 خدمات كحد أقصى.";
+        showToast("يمكن إضافة 10 خدمات كحد أقصى.", "error");
+        return;
+    }
+
+    const payload = {
+        clinicName: String($("doctorClinicName")?.value || "").trim(),
+        consultationPrice: String($("doctorConsultationPrice")?.value || "").trim(),
+        experienceYears: String($("doctorExperienceYears")?.value || "").trim(),
+        address: String($("doctorClinicAddress")?.value || "").trim(),
+        bio: String($("doctorProfessionalBio")?.value || "").trim(),
+        services
+    };
+
+    if (button) {
+        button.disabled = true;
+        button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...';
+    }
+    if (status) status.textContent = "جاري حفظ التغييرات...";
+
+    try {
+        const response = await apiFetch("/api/doctor/profile", {
+            method: "PUT",
+            body: JSON.stringify(payload)
+        });
+        currentDoctor = response.doctor || currentDoctor;
+        renderDoctorProfile();
+        if (status) status.textContent = "تم حفظ الملف المهني بنجاح.";
+        showToast(response.message || "تم حفظ الملف المهني بنجاح.", "success");
+    } catch (error) {
+        console.error("saveDoctorProfessionalProfile:", error);
+        if (status) status.textContent = error.message || "تعذر حفظ الملف المهني.";
+        showToast(error.message || "تعذر حفظ الملف المهني.", "error");
+    } finally {
+        if (button && button.isConnected) {
+            button.disabled = false;
+            button.innerHTML = original;
+        }
+    }
 }
 
 function syncDoctorAvatarImages() {

@@ -2998,6 +2998,10 @@ const ratingCount = Number(doctor.ratingCount || doctor.ratingsCount || 0);
 const nextAppointment =
     doctor.nextAppointment || null;
 
+const clinicName = String(doctor.clinicName || "").trim();
+const experienceYears = Number(doctor.experienceYears);
+const consultationPrice = Number(doctor.consultationPrice);
+
 if(ratingCount > 0){
     meta += `
         <span class="doctor-rating">
@@ -3008,6 +3012,15 @@ if(ratingCount > 0){
     `;
 }
           
+        if(clinicName){
+            meta += `<span><i class="fa-solid fa-hospital"></i>${escapeHtml(clinicName)}</span>`;
+        }
+        if(Number.isInteger(experienceYears) && experienceYears >= 0){
+            meta += `<span><i class="fa-solid fa-user-graduate"></i>${experienceYears} سنوات خبرة</span>`;
+        }
+        if(Number.isFinite(consultationPrice) && consultationPrice > 0){
+            meta += `<span><i class="fa-solid fa-money-bill-wave"></i>${consultationPrice.toLocaleString("fr-DZ")} دج</span>`;
+        }
         if(duration){
             meta += `<span><i class="fa-regular fa-clock"></i>${escapeHtml(duration)} د</span>`;
         }

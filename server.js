@@ -2158,7 +2158,7 @@ app.get(
         res.json({
             success: true,
             doctor:
-                cleanDoctor(
+                cleanPublicDoctor(
                     doctor
                 )
         });
@@ -2965,6 +2965,115 @@ app.get(
                     req.doctor
                 )
         });
+    }
+);
+
+// ============================================================
+// DOCTOR PROFESSIONAL PROFILE - UPDATE
+// ============================================================
+
+app.put(
+    "/api/doctor/profile",
+    checkDoctorAuth,
+    async (req, res) => {
+        try {
+            const database = readDatabase();
+            const doctor = database.doctors.find(
+                item => Number(item.id) === Number(req.doctor.id)
+            );
+
+            if (!doctor) {
+                return res.status(404).json({
+                    success: false,
+                    message: "حساب الطبيب غير موجود"
+                });
+            }
+
+            const body = req.body || {};
+            const fields = [
+                ["clinicName", "اسم العيادة", 120],
+                ["address", "عنوان العيادة", 240],
+                ["bio", "نبذة مهنية", 800]
+            ];
+
+            for (const [key, label, maxLength] of fields) {
+                if (body[key] !== undefined) {
+                    if (typeof body[key] !== "string" || body[key].trim().length > maxLength) {
+                        return res.status(400).json({
+                            success: false,
+                            message: label + " غير صالح أو يتجاوز الحد المسموح"
+                        });
+                    }
+                    doctor[key] = body[key].trim();
+                }
+            }
+
+            if (body.consultationPrice !== undefined) {
+                const rawPrice = String(body.consultationPrice ?? "").trim();
+                if (rawPrice === "") {
+                    doctor.consultationPrice = null;
+                } else {
+                    const price = Number(rawPrice);
+                    if (!Number.isFinite(price) || price < 0 || price > 1000000) {
+                        return res.status(400).json({
+                            success: false,
+                            message: "سعر الاستشارة غير صحيح"
+                        });
+                    }
+                    doctor.consultationPrice = Math.round(price);
+                }
+            }
+
+            if (body.experienceYears !== undefined) {
+                const rawYears = String(body.experienceYears ?? "").trim();
+                if (rawYears === "") {
+                    doctor.experienceYears = null;
+                } else {
+                    const years = Number(rawYears);
+                    if (!Number.isInteger(years) || years < 0 || years > 70) {
+                        return res.status(400).json({
+                            success: false,
+                            message: "سنوات الخبرة يجب أن تكون بين 0 و70"
+                        });
+                    }
+                    doctor.experienceYears = years;
+                }
+            }
+
+            if (body.services !== undefined) {
+                const incoming = Array.isArray(body.services)
+                    ? body.services
+                    : String(body.services || "").split(/\r?\n/);
+
+                if (incoming.length > 10 || incoming.some(item =>
+                    typeof item !== "string" || item.trim().length > 80
+                )) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "الخدمات غير صالحة (10 خدمات كحد أقصى)"
+                    });
+                }
+
+                doctor.services = [...new Set(
+                    incoming.map(item => item.trim()).filter(Boolean)
+                )].slice(0, 10);
+            }
+
+            doctor.profileUpdatedAt = new Date().toISOString();
+            await saveDatabase(database);
+
+            return res.json({
+                success: true,
+                message: "تم حفظ الملف المهني بنجاح",
+                doctor: cleanDoctor(doctor)
+            });
+        } catch (error) {
+            console.error("Doctor professional profile update:", error);
+            return res.status(500).json({
+                success: false,
+                message: "تعذر حفظ الملف المهني حالياً"
+            });
+        }
     }
 );
 

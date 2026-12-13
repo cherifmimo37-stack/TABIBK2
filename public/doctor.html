@@ -10728,7 +10728,25 @@ transition: none;
         <div style="height:8px;border-radius:20px;background:#e8deef;overflow:hidden;"><div id="doctorProfileCompletenessBar" style="height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#6d3290,#d2aa4d);transition:width .25s ease;"></div></div>
         <small style="display:block;margin-top:8px;color:#766b7e;">الملف المكتمل يساعد المرضى على التعرف على خبرتك وخدماتك.</small>
     </div>
+    <div id="doctorProfessionalStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 18px;">
+        <div style="padding:13px;border:1px solid #eadcf4;border-radius:13px;background:#fff;"><small style="color:#806d8a;">إجمالي الحجوزات</small><strong id="doctorStatTotal" style="display:block;font-size:24px;color:#542276;margin-top:5px;">—</strong></div>
+        <div style="padding:13px;border:1px solid #eadcf4;border-radius:13px;background:#fff;"><small style="color:#806d8a;">مواعيد مكتملة</small><strong id="doctorStatCompleted" style="display:block;font-size:24px;color:#238454;margin-top:5px;">—</strong></div>
+        <div style="padding:13px;border:1px solid #eadcf4;border-radius:13px;background:#fff;"><small style="color:#806d8a;">بانتظار الموعد</small><strong id="doctorStatWaiting" style="display:block;font-size:24px;color:#a77918;margin-top:5px;">—</strong></div>
+        <div style="padding:13px;border:1px solid #eadcf4;border-radius:13px;background:#fff;"><small style="color:#806d8a;">متوسط التقييم</small><strong id="doctorStatRating" style="display:block;font-size:24px;color:#a77918;margin-top:5px;">—</strong><small id="doctorStatRatingCount" style="color:#806d8a;">— تقييم</small></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;padding:13px;border:1px solid #eadcf4;border-radius:13px;background:#fbf8fd;">
+        <div style="flex:1;min-width:180px;"><strong style="display:block;color:#49316f;font-size:13px;">صفحتك المهنية العامة</strong><small style="color:#807286;">شارك رابط ملفك مع المرضى</small></div>
+        <button type="button" onclick="copyDoctorPublicProfileLink()" style="border:0;border-radius:10px;padding:10px 14px;background:#542276;color:#fff;font-weight:800;"><i class="fa-solid fa-link"></i> نسخ رابط ملفي</button>
+        <a id="doctorPublicProfilePreviewLink" href="#" target="_blank" rel="noopener" style="color:#6d3290;font-size:12px;font-weight:800;">معاينة الصفحة</a>
+    </div>
     <form id="doctorProfessionalProfileForm" onsubmit="saveDoctorProfessionalProfile(event)">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;padding:14px;border:1px solid #eadcf4;border-radius:14px;background:#fff;">
+            <div id="doctorProfilePhotoPreview" style="width:76px;height:76px;flex:0 0 76px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#f2e9f7;color:#6d3290;font-size:28px;"><i class="fa-solid fa-user-doctor"></i></div>
+            <label style="display:grid;gap:7px;flex:1;min-width:200px;font-size:13px;font-weight:700;color:#51415d;">رابط الصورة الشخصية (HTTPS)
+                <input id="doctorProfilePhotoUrl" type="url" maxlength="1000" oninput="previewDoctorProfilePhoto()" placeholder="https://example.com/doctor-photo.jpg" style="width:100%;padding:12px;border:1px solid #e4d8eb;border-radius:11px;background:#fff;direction:ltr;text-align:left;">
+                <small style="font-weight:400;color:#887d90;">استعمل رابط صورة آمن. لا تضع صورة تحتوي على بيانات مرضى.</small>
+            </label>
+        </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;">
             <label style="display:grid;gap:7px;font-size:13px;font-weight:700;color:#51415d;">اسم العيادة أو المؤسسة
                 <input id="doctorClinicName" type="text" maxlength="120" placeholder="مثال: عيادة الشفاء" style="width:100%;padding:12px;border:1px solid #e4d8eb;border-radius:11px;background:#fff;">
@@ -12951,6 +12969,7 @@ async function initializeDoctor() {
 
     renderDoctorProfile();
 
+    loadDoctorProfessionalStats();
 
     try {
 
@@ -13195,11 +13214,84 @@ function renderDoctorProfile() {
 
 }
 
+async function loadDoctorProfessionalStats() {
+    try {
+        const response = await apiFetch("/api/doctor/dashboard-stats");
+        const stats = response.stats || {};
+        const values = {
+            doctorStatTotal: stats.totalAppointments ?? 0,
+            doctorStatCompleted: stats.completedAppointments ?? 0,
+            doctorStatWaiting: stats.waitingAppointments ?? 0,
+            doctorStatRating: Number(stats.averageRating || 0).toFixed(1),
+            doctorStatRatingCount: (stats.ratingCount ?? 0) + " تقييم"
+        };
+        Object.entries(values).forEach(([id, value]) => {
+            const element = $(id);
+            if (element) element.textContent = value;
+        });
+    } catch (error) {
+        console.error("Doctor professional statistics:", error);
+        ["doctorStatTotal","doctorStatCompleted","doctorStatWaiting","doctorStatRating","doctorStatRatingCount"].forEach(id => {
+            const element = $(id);
+            if (element) element.textContent = "—";
+        });
+    }
+}
+
+function getDoctorPublicProfileUrl() {
+    if (!currentDoctor?.id) return "";
+    return window.location.origin + "/doctor-profile.html?id=" + encodeURIComponent(currentDoctor.id);
+}
+
+async function copyDoctorPublicProfileLink() {
+    const url = getDoctorPublicProfileUrl();
+    if (!url) return;
+    try {
+        if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(url);
+        } else {
+            const helper = document.createElement("textarea");
+            helper.value = url;
+            helper.style.position = "fixed";
+            helper.style.opacity = "0";
+            document.body.appendChild(helper);
+            helper.select();
+            document.execCommand("copy");
+            helper.remove();
+        }
+        showToast("تم نسخ رابط صفحتك المهنية", "success");
+    } catch (error) {
+        showToast("تعذر النسخ. يمكنك فتح معاينة الصفحة ونسخ الرابط.", "error");
+    }
+}
+
+function previewDoctorProfilePhoto() {
+    const box = $("doctorProfilePhotoPreview");
+    if (!box) return;
+    const value = String($("doctorProfilePhotoUrl")?.value || "").trim();
+    let safeUrl = "";
+    try {
+        const parsed = new URL(value);
+        if (parsed.protocol === "https:") safeUrl = parsed.href;
+    } catch {}
+    if (!safeUrl) {
+        box.innerHTML = '<i class="fa-solid fa-user-doctor"></i>';
+        return;
+    }
+    const image = document.createElement("img");
+    image.src = safeUrl;
+    image.alt = "معاينة صورة الطبيب";
+    image.style.cssText = "width:100%;height:100%;object-fit:cover;";
+    image.onerror = () => { box.innerHTML = '<i class="fa-solid fa-user-doctor"></i>'; };
+    box.replaceChildren(image);
+}
+
 function renderDoctorProfessionalProfileForm() {
     if (!currentDoctor) return;
 
     const values = {
         doctorClinicName: currentDoctor.clinicName || "",
+        doctorProfilePhotoUrl: currentDoctor.photoUrl || "",
         doctorConsultationPrice: currentDoctor.consultationPrice ?? "",
         doctorExperienceYears: currentDoctor.experienceYears ?? "",
         doctorClinicAddress: currentDoctor.address || "",
@@ -13220,14 +13312,19 @@ function renderDoctorProfessionalProfileForm() {
         currentDoctor.bio,
         currentDoctor.consultationPrice,
         currentDoctor.experienceYears,
-        Array.isArray(currentDoctor.services) ? currentDoctor.services.length : 0
-    ].filter(value => value !== undefined && value !== null && String(value).trim() !== "").length;
+        Array.isArray(currentDoctor.services) && currentDoctor.services.length > 0,
+        currentDoctor.photoUrl
+    ].filter(value => value !== undefined && value !== null && value !== false && String(value).trim() !== "").length;
 
-    const percent = Math.round((completed / 6) * 100);
+    const percent = Math.round((completed / 7) * 100);
     const label = $("doctorProfileCompletenessText");
     const bar = $("doctorProfileCompletenessBar");
     if (label) label.textContent = percent + "%";
     if (bar) bar.style.width = percent + "%";
+
+    const previewLink = $("doctorPublicProfilePreviewLink");
+    if (previewLink) previewLink.href = getDoctorPublicProfileUrl();
+    previewDoctorProfilePhoto();
 }
 
 async function saveDoctorProfessionalProfile(event) {
@@ -13254,7 +13351,8 @@ async function saveDoctorProfessionalProfile(event) {
         experienceYears: String($("doctorExperienceYears")?.value || "").trim(),
         address: String($("doctorClinicAddress")?.value || "").trim(),
         bio: String($("doctorProfessionalBio")?.value || "").trim(),
-        services
+        services,
+        photoUrl: String($("doctorProfilePhotoUrl")?.value || "").trim()
     };
 
     if (button) {

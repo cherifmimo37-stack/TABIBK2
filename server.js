@@ -3059,6 +3059,27 @@ app.put(
                 )].slice(0, 10);
             }
 
+            if (body.photoUrl !== undefined) {
+                const photoUrl = String(body.photoUrl || "").trim();
+                if (photoUrl.length > 1000) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "رابط الصورة طويل جدًا"
+                    });
+                }
+                if (photoUrl) {
+                    let parsedPhotoUrl;
+                    try { parsedPhotoUrl = new URL(photoUrl); } catch {}
+                    if (!parsedPhotoUrl || parsedPhotoUrl.protocol !== "https:") {
+                        return res.status(400).json({
+                            success: false,
+                            message: "يجب إدخال رابط صورة آمن يبدأ بـ https"
+                        });
+                    }
+                }
+                doctor.photoUrl = photoUrl || "";
+            }
+
             doctor.profileUpdatedAt = new Date().toISOString();
             await saveDatabase(database);
 
@@ -3074,6 +3095,47 @@ app.put(
                 message: "تعذر حفظ الملف المهني حالياً"
             });
         }
+    }
+);
+
+// ============================================================
+// DOCTOR DASHBOARD PROFESSIONAL STATISTICS
+// ============================================================
+
+app.get(
+    "/api/doctor/dashboard-stats",
+    checkDoctorAuth,
+    (req, res) => {
+        const database = readDatabase();
+        const doctorId = Number(req.doctor.id);
+        const appointments = (database.appointments || []).filter(
+            item => Number(item.doctorId) === doctorId
+        );
+        const countStatus = status => appointments.filter(
+            item => String(item.status || "").toLowerCase() === status
+        ).length;
+        const ratings = appointments
+            .filter(item =>
+                String(item.status || "").toLowerCase() === "completed" &&
+                Number.isInteger(Number(item.doctorRating)) &&
+                Number(item.doctorRating) >= 1 &&
+                Number(item.doctorRating) <= 5
+            )
+            .map(item => Number(item.doctorRating));
+        const averageRating = ratings.length
+            ? Number((ratings.reduce((sum, value) => sum + value, 0) / ratings.length).toFixed(1))
+            : 0;
+
+        res.json({
+            success: true,
+            stats: {
+                totalAppointments: appointments.length,
+                completedAppointments: countStatus("completed"),
+                waitingAppointments: countStatus("pending") + countStatus("confirmed") + countStatus("accepted"),
+                ratingCount: ratings.length,
+                averageRating
+            }
+        });
     }
 );
 
@@ -7220,6 +7282,69 @@ app.get(
         });
     }
 );
+// ============================================================
+// ADMIN - VERIFY DOCTOR PROFESSIONAL CREDENTIALS
+// ============================================================
+
+app.patch(
+    "/api/admin/doctors/:id/verification",
+    checkAdminKey,
+    async (req, res) => {
+        try {
+            if (typeof req.body?.verified !== "boolean") {
+                return res.status(400).json({
+                    success: false,
+                    message: "حالة التوثيق غير صالحة"
+                });
+            }
+
+            const database = readDatabase();
+            const doctor = database.doctors.find(
+                item => Number(item.id) === Number(req.params.id)
+            );
+
+            if (!doctor) {
+                return res.status(404).json({
+                    success: false,
+                    message: "الطبيب غير موجود"
+                });
+            }
+
+            if (req.body.verified && (
+                doctor.active === false ||
+                !["active", "approved"].includes(String(doctor.status || "").toLowerCase())
+            )) {
+                return res.status(409).json({
+                    success: false,
+                    message: "لا يمكن توثيق طبيب غير معتمد أو غير نشط"
+                });
+            }
+
+            doctor.verified = req.body.verified;
+            if (req.body.verified) {
+                doctor.verifiedAt = new Date().toISOString();
+            } else {
+                delete doctor.verifiedAt;
+            }
+
+            await saveDatabase(database);
+            return res.json({
+                success: true,
+                doctor: cleanDoctor(doctor),
+                message: req.body.verified
+                    ? "تم توثيق الطبيب بنجاح"
+                    : "تم إلغاء توثيق الطبيب"
+            });
+        } catch (error) {
+            console.error("Admin doctor verification:", error);
+            return res.status(500).json({
+                success: false,
+                message: "تعذر تحديث حالة التوثيق"
+            });
+        }
+    }
+);
+
 /* ============================================================
    DOCTOR SUPPORT MESSAGES
 ============================================================ */

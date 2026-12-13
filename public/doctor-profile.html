@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#542276">
+<title>الملف المهني للطبيب | طبيبك TABIBK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--purple:#542276;--purple2:#75409a;--gold:#c99d3d;--ink:#34223d;--muted:#81758a;--line:#eee5f2;--surface:#fff;--bg:#f7f4f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo",sans-serif}
+.top{background:linear-gradient(120deg,#40205b,#6d3890);color:#fff;padding:18px 16px 70px}
+.top-inner,.wrap{width:min(100% - 28px,900px);margin:auto}
+.brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:17px}.brand i{color:#e7c56e}
+.back{display:inline-flex;align-items:center;gap:7px;margin-top:18px;color:#fff;text-decoration:none;font-size:13px}
+.wrap{margin-top:-52px;padding-bottom:35px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 14px 40px rgba(53,25,68,.07);padding:20px;margin-bottom:15px}
+.hero{display:flex;align-items:center;gap:17px;flex-wrap:wrap}
+.avatar{width:112px;height:112px;border-radius:25px;background:linear-gradient(145deg,#f1e6f7,#fff4d7);display:grid;place-items:center;overflow:hidden;color:var(--purple);font-size:38px;flex:0 0 112px}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.identity{flex:1;min-width:180px}.name{font-size:22px;font-weight:900;color:var(--purple);margin:0 0 4px}
+.specialty{font-size:14px;color:var(--muted);font-weight:700}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:30px;background:#eaf8f1;color:#168052;font-size:11px;font-weight:900;margin-top:9px}
+.unverified{background:#f5f1f6;color:#81758a}
+.location{margin-top:10px;color:#66566f;font-size:12px;display:flex;gap:7px;align-items:center}.location i{color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:18px}
+.stat{background:#faf7fc;border:1px solid #f0e8f3;border-radius:14px;padding:12px;text-align:center}.stat strong{display:block;font-size:20px;color:var(--purple)}.stat small{font-size:10px;color:var(--muted)}
+.section-title{font-size:16px;font-weight:900;color:var(--purple);margin:0 0 13px;display:flex;align-items:center;gap:8px}.section-title i{color:var(--gold)}
+.bio{font-size:13px;line-height:2;color:#5d5064;white-space:pre-line}
+.services{display:flex;flex-wrap:wrap;gap:8px}.service{padding:8px 11px;border-radius:11px;background:#f7f1fa;color:#5d3970;font-size:12px;font-weight:800}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.info{padding:12px;border:1px solid var(--line);border-radius:13px}.info small{display:block;color:var(--muted);font-size:10px}.info strong{display:block;color:#4c3855;font-size:13px;margin-top:4px}
+.cta{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(120deg,var(--purple),var(--purple2));color:white;text-decoration:none;font-family:inherit;font-size:14px;font-weight:900}
+.review{padding:13px 0;border-bottom:1px solid var(--line)}.review:last-child{border:0}.review-head{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:800}.stars{color:#bd8d22}.review p{font-size:12px;color:#6d6073;line-height:1.8;margin:7px 0 0}
+.empty,.loading{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+.footer{text-align:center;color:#9b8da3;font-size:10px;padding:12px}
+@media(max-width:520px){.card{padding:16px;border-radius:18px}.hero{gap:12px}.avatar{width:88px;height:88px;flex-basis:88px;border-radius:20px}.name{font-size:19px}.stats{gap:6px}.stat{padding:10px 5px}.stat strong{font-size:18px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner"><div class="brand"><i class="fa-solid fa-staff-snake"></i> طبيبك TABIBK</div><a class="back" href="/patient.html"><i class="fa-solid fa-arrow-right"></i> العودة إلى البحث عن الأطباء</a></div></header>
+<main class="wrap" id="profileRoot"><div class="card loading"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل الملف المهني...</div></main>
+<footer class="footer">طبيبك TABIBK · منصة المواعيد الطبية الجزائرية</footer>
+<script>
+const root=document.getElementById("profileRoot");
+const params=new URLSearchParams(location.search);
+const doctorId=params.get("id");
+function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
+function info(label,value){const box=el("div","info");box.append(el("small","",label),el("strong","",value||"غير متوفر"));return box;}
+function addSection(title,icon,content){const card=el("section","card");card.append(el("h2","section-title"));card.querySelector("h2").append(el("i","fa-solid "+icon),document.createTextNode(" "+title));card.append(content);return card;}
+function showError(message){root.replaceChildren(el("div","card empty",message));}
+async function load(){
+ if(!doctorId || !/^\d+$/.test(doctorId)){showError("رابط الملف المهني غير صحيح.");return;}
+ try{
+  const response=await fetch("/api/doctors/"+encodeURIComponent(doctorId));
+  const data=await response.json();
+  if(!response.ok||!data.success||!data.doctor)throw new Error(data.message||"تعذر العثور على الطبيب.");
+  const d=data.doctor;
+  document.title=(d.name||"طبيب")+" | طبيبك TABIBK";
+  const hero=el("section","card");
+  const row=el("div","hero");
+  const avatar=el("div","avatar");
+  if(d.photoUrl){const image=el("img");image.src=d.photoUrl;image.alt="صورة "+(d.name||"الطبيب");image.referrerPolicy="no-referrer";image.onerror=()=>{avatar.replaceChildren(el("i","fa-solid fa-user-doctor"));};avatar.append(image);}else avatar.append(el("i","fa-solid fa-user-doctor"));
+  const identity=el("div","identity");
+  identity.append(el("h1","name",d.name||"الطبيب"),el("div","specialty",d.specialty||"طبيب"));
+  const verified=el("span","badge "+(d.verified?"":"unverified"));
+  verified.append(el("i",d.verified?"fa-solid fa-circle-check":"fa-solid fa-shield-halved"),document.createTextNode(d.verified?" طبيب موثّق من إدارة طبيبك":" حساب طبيب على طبيبك"));
+  identity.append(verified);
+  const location=el("div","location");location.append(el("i","fa-solid fa-location-dot"),document.createTextNode([d.address,d.municipality,d.wilaya].filter(Boolean).join("، ")||"الموقع غير محدد"));identity.append(location);
+  row.append(avatar,identity);hero.append(row);
+  const stats=el("div","stats");
+  stats.append(el("div","stat"),el("div","stat"),el("div","stat"));
+  stats.children[0].append(el("strong","",d.experienceYears!==null&&d.experienceYears!==undefined?String(d.experienceYears):"—"),el("small","","سنوات الخبرة"));
+  stats.children[1].append(el("strong","",d.consultationPrice?Number(d.consultationPrice).toLocaleString("fr-DZ")+" دج":"—"),el("small","","سعر الاستشارة"));
+  stats.children[2].append(el("strong","","—"),el("small","","متوسط التقييم"));
+  hero.append(stats);root.replaceChildren(hero);
+  if(d.bio){const content=el("p","bio",d.bio);root.append(addSection("نبذة مهنية","fa-user-doctor",content));}
+  const details=el("div","info-grid");
+  details.append(info("اسم العيادة",d.clinicName),info("العنوان التفصيلي",d.address),info("البلدية",d.municipality),info("الولاية",d.wilaya));
+  root.append(addSection("معلومات العيادة","fa-hospital",details));
+  if(Array.isArray(d.services)&&d.services.length){const list=el("div","services");d.services.forEach(item=>list.append(el("span","service",item)));root.append(addSection("الخدمات والفحوصات","fa-stethoscope",list));}
+  const book=el("a","cta");book.href="/patient.html";book.append(el("i","fa-solid fa-calendar-check"),document.createTextNode(" البحث عن موعد وحجز استشارة"));root.append(el("section","card"));root.lastElementChild.append(book);
+  try{
+   const ratingResponse=await fetch("/api/doctors/"+encodeURIComponent(doctorId)+"/rating");
+   const ratingData=await ratingResponse.json();
+   if(ratingResponse.ok&&ratingData.success){
+    const rating=Number(ratingData.average||0),count=Number(ratingData.count||0);
+    stats.children[2].querySelector("strong").textContent=count?rating.toFixed(1)+" ★":"—";
+    const reviews=el("div","");
+    if(Array.isArray(ratingData.reviews)&&ratingData.reviews.length){
+     ratingData.reviews.slice(0,10).forEach(item=>{
+      const review=el("div","review"),head=el("div","review-head");
+      head.append(el("span","",item.reviewerName||"مريض"),el("span","stars","★ "+(item.rating||"")));
+      review.append(head);
+      if(item.review)review.append(el("p","",item.review));
+      reviews.append(review);
+     });
+    }else reviews.append(el("div","empty","لا توجد تقييمات منشورة بعد."));
+    root.append(addSection("آراء المرضى","fa-star",reviews));
+   }
+  }catch(error){console.warn("Ratings unavailable",error);}
+ }catch(error){showError(error.message||"حدث خطأ أثناء تحميل الملف.");}
+}
+load();
+</script>
+</body>
+</html>

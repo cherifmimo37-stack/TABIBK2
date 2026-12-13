@@ -7045,6 +7045,28 @@ function filterDoctorsDirectory(){
     renderDoctors();
 }
 
+async function toggleDoctorVerification(doctorId, verified) {
+    const action = verified ? "توثيق هذا الطبيب؟ يجب التأكد من مراجعة وثائقه المهنية." : "إلغاء توثيق هذا الطبيب؟";
+    if (!confirm(action)) return;
+
+    try {
+        const result = await adminFetch(
+            `/api/admin/doctors/${encodeURIComponent(doctorId)}/verification`,
+            {
+                method: "PATCH",
+                body: { verified }
+            }
+        );
+        const index = doctors.findIndex(item => Number(item.id) === Number(doctorId));
+        if (index >= 0 && result.doctor) doctors[index] = result.doctor;
+        showToast(result.message || "تم تحديث حالة التوثيق");
+        renderDoctors();
+    } catch (error) {
+        console.error("Doctor verification:", error);
+        showToast(error.message || "تعذر تحديث حالة التوثيق", "error");
+    }
+}
+
 function renderDoctors(){
 
     const container = document.getElementById("doctorsTable");
@@ -7177,7 +7199,7 @@ function renderDoctors(){
                                     <td style="padding:15px 14px;color:#8b7c94;font-weight:700;">#${escapeHtml(String(doctor.id ?? ""))}</td>
                                     <td style="padding:15px 14px;">
                                         <div style="font-weight:800;color:#351044;">${escapeHtml(doctor.name || "بدون اسم")}</div>
-                                        <div style="font-size:11px;color:#9a8da2;margin-top:5px;">ملف الطبيب</div>
+                                        <div style="font-size:11px;color:#9a8da2;margin-top:5px;">${doctor.verified ? '<span style="color:#168052;font-weight:800;"><i class="fa-solid fa-circle-check"></i> موثّق</span>' : '<span style="color:#9a8da2;">غير موثّق</span>'}</div>
                                     </td>
                                     <td style="padding:15px 14px;">
                                         <div style="font-weight:700;color:#4f3a5a;">${escapeHtml(doctor.specialty || "غير محدد")}</div>
@@ -7196,6 +7218,7 @@ function renderDoctors(){
                                     <td style="padding:15px 14px;">
                                         <div class="action-group" style="display:flex;gap:7px;flex-wrap:nowrap;">
                                             <button class="btn btn-blue" onclick="editDoctor(${Number(doctor.id)})" title="تعديل بيانات الطبيب"><i class="fa-solid fa-pen"></i> تعديل</button>
+                                            <button class="btn btn-blue" onclick="toggleDoctorVerification(${Number(doctor.id)}, ${!doctor.verified})" title="${doctor.verified ? "إلغاء توثيق الطبيب" : "توثيق الطبيب"}" style="white-space:nowrap;"><i class="fa-solid ${doctor.verified ? "fa-shield-halved" : "fa-circle-check"}"></i> ${doctor.verified ? "إلغاء التوثيق" : "توثيق"}</button>
                                             <button class="btn btn-red" onclick="deleteDoctor(${Number(doctor.id)})" title="حذف حساب الطبيب"><i class="fa-solid fa-trash"></i> حذف</button>
                                         </div>
                                     </td>

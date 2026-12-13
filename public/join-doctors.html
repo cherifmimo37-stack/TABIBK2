@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#32104f">
+<meta name="description" content="انضم إلى شبكة أطباء TABIBK وسهّل على المرضى العثور عليك وإدارة مواعيدك الطبية.">
+<title>انضم إلى أطباء طبيبك | TABIBK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{--purple:#51216f;--deep:#29113c;--gold:#d6b064;--ink:#30243a;--muted:#746b7d;--paper:#fbf9fc;--line:#eee5f2}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Cairo",sans-serif;color:var(--ink);background:var(--paper);line-height:1.8}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1100px,calc(100% - 36px));margin:auto}
+.top{height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;color:var(--deep);font-size:21px}
+.brand-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:var(--gold);background:linear-gradient(145deg,#492060,#281039);box-shadow:0 7px 18px #32104f25;font-size:23px}
+.top-link{font-size:13px;font-weight:800;color:var(--purple)}
+.hero{position:relative;overflow:hidden;border-radius:30px;padding:62px 7%;color:white;background:radial-gradient(circle at 8% 15%,#8d5ab4 0,transparent 32%),radial-gradient(circle at 92% 90%,#a27a37 0,transparent 25%),linear-gradient(125deg,#241033,#51216f 65%,#38204c)}
+.hero:after{content:"✚";position:absolute;left:7%;top:12%;font-size:140px;line-height:1;color:#ffffff0b;transform:rotate(-12deg)}
+.hero-content{position:relative;z-index:1;max-width:720px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border:1px solid #ffffff42;border-radius:30px;background:#ffffff12;color:#f4dfad;font-size:12px;font-weight:800}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.45;margin:18px 0 12px;font-weight:900}
+.hero p{max-width:650px;color:#eee7f4;font-size:16px;margin:0 0 25px}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn{min-height:49px;padding:11px 22px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font:800 14px "Cairo",sans-serif;transition:.2s}
+.btn-primary{background:linear-gradient(135deg,#f0d58e,#c99732);color:#321b37;box-shadow:0 9px 24px #13091e45}
+.btn-light{border:1px solid #ffffff55;color:white;background:#ffffff12}
+.btn:hover{transform:translateY(-2px)}
+.section{padding:54px 0}
+.section-head{text-align:center;max-width:690px;margin:0 auto 28px}
+.section-head h2{font-size:27px;color:var(--deep);margin:0 0 8px;font-weight:900}
+.section-head p{color:var(--muted);font-size:14px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:white;border:1px solid var(--line);border-radius:20px;padding:23px;box-shadow:0 9px 28px #32104f09}
+.icon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;color:var(--purple);background:#f3eaf8;font-size:20px;margin-bottom:13px}
+.card h3{font-size:16px;margin:0 0 6px;color:var(--deep)}
+.card p{font-size:13px;color:var(--muted);margin:0}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:step}
+.step{background:#fff;border:1px solid var(--line);border-radius:18px;padding:21px}
+.step-no{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#f7edda;color:#8b641c;font-weight:900;margin-bottom:10px}
+.step h3{font-size:15px;margin:0 0 5px}
+.step p{font-size:13px;color:var(--muted);margin:0}
+.note{margin-top:24px;padding:15px 18px;border-radius:14px;background:#f5f0f8;border:1px solid #e9dff0;color:#5f5269;font-size:12px}
+.cta{margin:8px 0 54px;border-radius:24px;padding:32px;text-align:center;background:linear-gradient(135deg,#fff,#f6effa);border:1px solid #eadff0}
+.cta h2{margin:0 0 8px;color:var(--deep);font-size:24px}
+.cta p{margin:0 auto 18px;color:var(--muted);font-size:13px}
+footer{padding:20px 0 30px;border-top:1px solid var(--line);text-align:center;color:#857b8d;font-size:11px}
+footer strong{color:var(--purple)}
+@media(max-width:760px){.hero{padding:40px 24px;border-radius:23px}.hero p{font-size:14px}.grid,.steps{grid-template-columns:1fr}.section{padding:40px 0}.section-head h2{font-size:23px}.card{padding:19px}.cta{padding:25px 18px}.top{height:66px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="/"><span class="brand-mark">♥</span><span>طبيبك <small style="display:block;font-size:9px;letter-spacing:1px;color:#8a7d92">TABIBK</small></span></a>
+  <a class="top-link" href="/doctor.html"><i class="fa-solid fa-right-to-bracket"></i> دخول الأطباء</a>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-content">
+      <span class="eyebrow"><i class="fa-solid fa-user-doctor"></i> مساحة مهنية للأطباء</span>
+      <h1>خلّي مرضاك يلقاوك بسهولة… ونظّم مواعيدك بثقة</h1>
+      <p>انضم إلى شبكة أطباء طبيبك TABIBK، وأنشئ حضورك المهني على المنصة، وتابع طلبات المواعيد من خلال لوحة خاصة بك.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/doctor.html?register=1"><i class="fa-solid fa-user-plus"></i> سجّل كطبيب الآن</a>
+        <a class="btn btn-light" href="#how"><i class="fa-solid fa-circle-info"></i> كيف تنضم؟</a>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-head">
+      <h2>ماذا توفر لك منصة طبيبك؟</h2>
+      <p>أدوات عملية تساعدك على تنظيم حضورك المهني ومتابعة نشاطك من مكان واحد.</p>
+    </div>
+    <div class="grid">
+      <article class="card"><div class="icon"><i class="fa-solid fa-id-card"></i></div><h3>ملف مهني للطبيب</h3><p>صفحة تعريفية تعرض اسمك وتخصصك ومعلوماتك المهنية للمرضى، مع إمكانية مشاركة رابطها.</p></article>
+      <article class="card"><div class="icon"><i class="fa-solid fa-calendar-check"></i></div><h3>إدارة المواعيد</h3><p>تابع طلبات الحجز وحالات المواعيد من خلال لوحة الطبيب المخصصة.</p></article>
+      <article class="card"><div class="icon"><i class="fa-solid fa-chart-line"></i></div><h3>متابعة النشاط</h3><p>اطّلع على إحصائيات المواعيد والتقييمات المتاحة داخل لوحة التحكم.</p></article>
+      <article class="card"><div class="icon"><i class="fa-solid fa-bell"></i></div><h3>تنبيهات ومتابعة</h3><p>استفد من التنبيهات المدعومة في التطبيق لمتابعة المستجدات المتعلقة بحسابك ومواعيدك.</p></article>
+      <article class="card"><div class="icon"><i class="fa-solid fa-star"></i></div><h3>التقييمات المهنية</h3><p>يمكن للمرضى الاطلاع على التقييمات المنشورة وفق آلية المنصة.</p></article>
+      <article class="card"><div class="icon"><i class="fa-solid fa-bullhorn"></i></div><h3>التواصل مع المرضى</h3><p>استعمل الأدوات المتاحة في حسابك لإبقاء معلوماتك المهنية واضحة ومحدثة.</p></article>
+    </div>
+  </section>
+  <section class="section" id="how">
+    <div class="section-head">
+      <h2>الانضمام سهل وفي خطوات واضحة</h2>
+      <p>يتم إنشاء الحساب بعد إرسال طلب التسجيل، ثم تراجعه إدارة المنصة قبل تفعيل الحساب.</p>
+    </div>
+    <div class="steps">
+      <article class="step"><div class="step-no">1</div><h3>أرسل طلبك</h3><p>أدخل بياناتك المهنية ومعلومات الاتصال واختر تخصصك وموقع عيادتك.</p></article>
+      <article class="step"><div class="step-no">2</div><h3>مراجعة الإدارة</h3><p>تتحقق إدارة طبيبك من الطلب، وقد تتواصل معك عند الحاجة إلى توضيح.</p></article>
+      <article class="step"><div class="step-no">3</div><h3>ابدأ استخدام حسابك</h3><p>بعد الموافقة والتفعيل، يمكنك الدخول إلى لوحة الطبيب ومتابعة المزايا المتاحة.</p></article>
+    </div>
+    <div class="note"><i class="fa-solid fa-circle-info"></i> إرسال الطلب لا يعني تفعيل الحساب فورًا؛ يبدأ استخدام لوحة الطبيب بعد موافقة الإدارة. يرجى إدخال معلومات صحيحة وحديثة.</div>
+  </section>
+  <section class="cta">
+    <h2>هل أنت طبيب وتريد الانضمام؟</h2>
+    <p>ابدأ بإرسال طلب التسجيل، وستتمكن من متابعة حالة حسابك بعد مراجعته من الإدارة.</p>
+    <a class="btn btn-primary" href="/doctor.html?register=1"><i class="fa-solid fa-user-plus"></i> إنشاء حساب طبيب</a>
+  </section>
+</main>
+<footer><div class="wrap"><strong>TABIBK</strong> — طبيبك الرقمي · جميع الحقوق محفوظة © 2026</div></footer>
+</body>
+</html>

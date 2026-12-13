@@ -10742,10 +10742,17 @@ transition: none;
     <form id="doctorProfessionalProfileForm" onsubmit="saveDoctorProfessionalProfile(event)">
         <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;padding:14px;border:1px solid #eadcf4;border-radius:14px;background:#fff;">
             <div id="doctorProfilePhotoPreview" style="width:76px;height:76px;flex:0 0 76px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#f2e9f7;color:#6d3290;font-size:28px;"><i class="fa-solid fa-user-doctor"></i></div>
-            <label style="display:grid;gap:7px;flex:1;min-width:200px;font-size:13px;font-weight:700;color:#51415d;">رابط الصورة الشخصية (HTTPS)
-                <input id="doctorProfilePhotoUrl" type="url" maxlength="1000" oninput="previewDoctorProfilePhoto()" placeholder="https://example.com/doctor-photo.jpg" style="width:100%;padding:12px;border:1px solid #e4d8eb;border-radius:11px;background:#fff;direction:ltr;text-align:left;">
-                <small style="font-weight:400;color:#887d90;">استعمل رابط صورة آمن. لا تضع صورة تحتوي على بيانات مرضى.</small>
-            </label>
+            <div style="display:grid;gap:9px;flex:1;min-width:200px;font-size:13px;font-weight:700;color:#51415d;">
+                <label for="doctorProfilePhotoFile">الصورة الشخصية للطبيب</label>
+                <input id="doctorProfilePhotoFile" type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadDoctorProfilePhoto(event)" style="width:100%;padding:10px;border:1px solid #e4d8eb;border-radius:11px;background:#fff;">
+                <small style="font-weight:400;color:#887d90;">اختر صورة من الهاتف أو التقط صورة بالكاميرا. JPG أو PNG أو WebP، حتى 5 ميغابايت.</small>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <button type="button" id="doctorPhotoUploadButton" onclick="document.getElementById('doctorProfilePhotoFile')?.click()" style="border:0;border-radius:10px;padding:10px 14px;background:#542276;color:#fff;font-weight:800;"><i class="fa-solid fa-camera"></i> اختيار / تغيير الصورة</button>
+                    <span id="doctorPhotoUploadStatus" role="status" aria-live="polite" style="font-size:12px;color:#75677e;"></span>
+                </div>
+                <input id="doctorProfilePhotoUrl" type="url" maxlength="1000" oninput="previewDoctorProfilePhoto()" placeholder="رابط الصورة المحفوظة" readonly style="width:100%;padding:9px;border:1px solid #eee5f2;border-radius:9px;background:#faf8fc;direction:ltr;text-align:left;font-size:11px;">
+                <small style="font-weight:400;color:#887d90;">لا ترفع صور المرضى أو وثائقهم. الصورة مخصصة للملف المهني فقط.</small>
+            </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;">
             <label style="display:grid;gap:7px;font-size:13px;font-weight:700;color:#51415d;">اسم العيادة أو المؤسسة
@@ -13262,6 +13269,102 @@ async function copyDoctorPublicProfileLink() {
         showToast("تم نسخ رابط صفحتك المهنية", "success");
     } catch (error) {
         showToast("تعذر النسخ. يمكنك فتح معاينة الصفحة ونسخ الرابط.", "error");
+    }
+}
+
+async function prepareDoctorProfilePhoto(file) {
+    if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) {
+        throw new Error("اختر صورة بصيغة JPG أو PNG أو WebP.");
+    }
+    if (file.size > 5 * 1024 * 1024) {
+        throw new Error("حجم الصورة يجب ألا يتجاوز 5 ميغابايت.");
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    try {
+        const image = new Image();
+        image.src = objectUrl;
+        await new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = () => reject(new Error("تعذر قراءة الصورة المختارة."));
+        });
+
+        const maxSide = 1600;
+        const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("تعذر تجهيز الصورة على هذا الجهاز.");
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.84));
+        if (!blob) throw new Error("تعذر ضغط الصورة. حاول اختيار صورة أخرى.");
+        return blob;
+    } finally {
+        URL.revokeObjectURL(objectUrl);
+    }
+}
+
+async function uploadDoctorProfilePhoto(event) {
+    const input = event?.target || $("doctorProfilePhotoFile");
+    const file = input?.files?.[0];
+    const button = $("doctorPhotoUploadButton");
+    const status = $("doctorPhotoUploadStatus");
+    if (!file) return;
+    if (button?.disabled) return;
+
+    const original = button?.innerHTML || "";
+    if (button) {
+        button.disabled = true;
+        button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جارٍ رفع الصورة...';
+    }
+    if (status) status.textContent = "جارٍ تجهيز الصورة ورفعها بأمان...";
+
+    try {
+        const photoBlob = await prepareDoctorProfilePhoto(file);
+        const signed = await apiFetch("/api/doctor/photo-upload-signature", {
+            method: "POST",
+            body: JSON.stringify({})
+        });
+        if (!signed?.success || !signed.cloudName || !signed.signature) {
+            throw new Error(signed?.message || "تعذر تجهيز خدمة رفع الصور.");
+        }
+
+        const form = new FormData();
+        form.append("file", photoBlob, "doctor-profile.jpg");
+        form.append("api_key", signed.apiKey);
+        form.append("timestamp", String(signed.timestamp));
+        form.append("folder", signed.folder);
+        form.append("signature", signed.signature);
+
+        const uploadResponse = await fetch(
+            "https://api.cloudinary.com/v1_1/" + encodeURIComponent(signed.cloudName) + "/image/upload",
+            { method: "POST", body: form }
+        );
+        const uploaded = await uploadResponse.json().catch(() => ({}));
+        if (!uploadResponse.ok || !uploaded.secure_url) {
+            throw new Error(uploaded.error?.message || "فشل رفع الصورة إلى خدمة التخزين.");
+        }
+
+        const saved = await apiFetch("/api/doctor/profile", {
+            method: "PUT",
+            body: JSON.stringify({ photoUrl: uploaded.secure_url })
+        });
+        currentDoctor = saved.doctor || currentDoctor;
+        renderDoctorProfile();
+        if (status) status.textContent = "تم رفع الصورة وحفظها في ملفك المهني.";
+        showToast("تم تحديث صورتك الشخصية بنجاح.", "success");
+    } catch (error) {
+        console.error("uploadDoctorProfilePhoto:", error);
+        if (status) status.textContent = error.message || "تعذر رفع الصورة.";
+        showToast(error.message || "تعذر رفع الصورة.", "error");
+    } finally {
+        if (input) input.value = "";
+        if (button && button.isConnected) {
+            button.disabled = false;
+            button.innerHTML = original;
+        }
     }
 }
 

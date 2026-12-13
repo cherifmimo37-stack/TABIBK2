@@ -2969,6 +2969,52 @@ app.get(
 );
 
 // ============================================================
+// DOCTOR PROFILE PHOTO UPLOAD — SIGNED CLOUDINARY REQUEST
+// ============================================================
+
+app.post(
+    "/api/doctor/photo-upload-signature",
+    checkDoctorAuth,
+    (req, res) => {
+        const cloudName = String(process.env.CLOUDINARY_CLOUD_NAME || "").trim();
+        const apiKey = String(process.env.CLOUDINARY_API_KEY || "").trim();
+        const apiSecret = String(process.env.CLOUDINARY_API_SECRET || "").trim();
+
+        if (!cloudName || !apiKey || !apiSecret) {
+            return res.status(503).json({
+                success: false,
+                message: "خدمة رفع الصور غير مفعّلة بعد. يرجى التواصل مع الإدارة."
+            });
+        }
+
+        if (!/^[a-zA-Z0-9_-]{2,80}$/.test(cloudName) || !/^\d+$/.test(apiKey)) {
+            console.error("Cloudinary configuration is invalid.");
+            return res.status(503).json({
+                success: false,
+                message: "إعدادات رفع الصور غير مكتملة."
+            });
+        }
+
+        const timestamp = Math.floor(Date.now() / 1000);
+        const folder = "tabibk/doctors/" + Number(req.doctor.id);
+        const parameters = "folder=" + folder + "&timestamp=" + timestamp;
+        const signature = crypto
+            .createHash("sha1")
+            .update(parameters + apiSecret)
+            .digest("hex");
+
+        return res.json({
+            success: true,
+            cloudName,
+            apiKey,
+            timestamp,
+            folder,
+            signature
+        });
+    }
+);
+
+// ============================================================
 // DOCTOR PROFESSIONAL PROFILE - UPDATE
 // ============================================================
 

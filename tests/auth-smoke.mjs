@@ -147,6 +147,25 @@ async function main() {
     assert(result.status === 200 && result.data.doctor.photoUrl === "https://example.com/doctor.jpg", "Doctor should save a secure profile photo URL");
     assert(result.data.doctor.clinicName === "CI Professional Clinic", "Professional profile details should persist");
 
+    result = await request("/api/doctor/photo-upload-signature", { method: "POST" });
+    assert(result.status === 401, "Doctor photo upload signing endpoint should reject unauthenticated requests");
+
+    result = await request("/api/doctor/photo-upload-signature", {
+        method: "POST",
+        token: professionalToken,
+        body: {}
+    });
+    assert(
+        result.status === 503 ||
+        (result.status === 200 && result.data.success === true &&
+            typeof result.data.cloudName === "string" &&
+            typeof result.data.apiKey === "string" &&
+            /^\\d+$/.test(String(result.data.timestamp)) &&
+            typeof result.data.folder === "string" &&
+            /^[a-f0-9]{40}$/.test(result.data.signature)),
+        "Authenticated doctor photo upload should return a valid signed upload payload or a clear disabled response"
+    );
+
     result = await request("/api/doctor/profile", {
         method: "PUT",
         token: professionalToken,

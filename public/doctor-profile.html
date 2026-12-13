@@ -91,9 +91,9 @@ async function load(){
     if(Array.isArray(ratingData.reviews)&&ratingData.reviews.length){
      ratingData.reviews.slice(0,10).forEach(item=>{
       const review=el("div","review"),head=el("div","review-head");
-      head.append(el("span","",item.patientName||"مريض"),el("span","stars","★ "+(item.doctorRating||"")));
+      head.append(el("span","",item.reviewerName||"مريض"),el("span","stars","★ "+(item.rating||"")));
       review.append(head);
-      if(item.comment)review.append(el("p","",item.comment));
+      if(item.review)review.append(el("p","",item.review));
       reviews.append(review);
      });
     }else reviews.append(el("div","empty","لا توجد تقييمات منشورة بعد."));

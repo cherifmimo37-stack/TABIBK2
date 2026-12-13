@@ -13312,9 +13312,9 @@ function renderDoctorProfessionalProfileForm() {
         currentDoctor.bio,
         currentDoctor.consultationPrice,
         currentDoctor.experienceYears,
-        Array.isArray(currentDoctor.services) ? currentDoctor.services.length : 0,
+        Array.isArray(currentDoctor.services) && currentDoctor.services.length > 0,
         currentDoctor.photoUrl
-    ].filter(value => value !== undefined && value !== null && String(value).trim() !== "").length;
+    ].filter(value => value !== undefined && value !== null && value !== false && String(value).trim() !== "").length;
 
     const percent = Math.round((completed / 7) * 100);
     const label = $("doctorProfileCompletenessText");

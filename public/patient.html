@@ -3066,17 +3066,23 @@ if(nextAppointment){
         `;
     }
 }
+        const profilePhotoUrl = String(doctor.photoUrl || "").trim();
+        const safeProfilePhotoUrl = /^https:\/\//i.test(profilePhotoUrl)
+            ? profilePhotoUrl
+            : (doctor.gender === "female" ? "/images/doctor-female.png" : "/images/doctor.png");
         card.innerHTML = `
             <span class="doctor-avatar">
     <img
-        src="${doctor.gender === 'female' ? '/images/doctor-female.png' : '/images/doctor.png'}"
+        src="${escapeHtml(safeProfilePhotoUrl)}"
         alt="${escapeHtml(doctor.name || 'طبيب')}"
+        loading="lazy"
     >
 </span>
             <span class="doctor-card-content">
                 <span class="doctor-card-name">
                     <i class="fa-solid fa-award"></i>
                     ${escapeHtml(doctor.name || "طبيب")}
+                    ${doctor.verified ? '<i class="fa-solid fa-circle-check" title="طبيب موثّق" style="color:#168052;"></i>' : ""}
                 </span>
                 <span class="doctor-card-specialty">${escapeHtml(getDoctorSpecialty(doctor))}</span>
 
@@ -3089,14 +3095,26 @@ ${meta ? `<span class="doctor-card-meta">${meta}</span>` : ""}
     <i class="fa-regular fa-comments"></i>
     عرض التقييمات والتعليقات
 </span>
+<span class="doctor-reviews-btn doctor-public-profile-link" role="link" tabindex="0" data-doctor-profile-id="${escapeHtml(doctor.id)}" style="background:#f2f8f4;color:#16724d;border-color:#dceee3;">
+    <i class="fa-solid fa-id-card"></i>
+    عرض الملف المهني
+</span>
             </span>
             <span class="doctor-check"><i class="fa-solid fa-check"></i></span>`;
 
         card.addEventListener("click", (event) => {
 
+    const profileLink = event.target.closest(".doctor-public-profile-link");
+    if (profileLink) {
+        event.preventDefault();
+        event.stopPropagation();
+        window.location.href = "/doctor-profile.html?id=" + encodeURIComponent(doctor.id);
+        return;
+    }
+
     if(
         event.target.closest(
-            ".doctor-reviews-btn"
+            ".doctor-reviews-btn:not(.doctor-public-profile-link)"
         )
     ){
         event.preventDefault();

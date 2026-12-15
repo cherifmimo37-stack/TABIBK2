@@ -10,6 +10,8 @@ test("vaccination directory has one shared patient booking form and valid inline
   assert.equal((html.match(/class="booking"/g)||[]).length,0,"Schedule cards must not render repeated booking forms");
   assert.match(html,/id="bookingPanel"[^>]*class="card hidden"/,"Shared booking form should start hidden");
   assert.match(html,/data-choose-schedule/,"Each schedule should select the shared booking form");
+  assert.doesNotMatch(html,/name="appointmentDate"/,"Patients must not manually choose an appointment date");
+  assert.match(html,/--pink:#fbeaf3|#d982ad/,"Pink and blue palette must be present");
   const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].map(m=>m[1]).filter(x=>x.trim());
   assert.ok(scripts.length,"Inline application script must exist");
   scripts.forEach((source,index)=>assert.doesNotThrow(()=>new vm.Script(source),`Inline script ${index+1} must parse`));

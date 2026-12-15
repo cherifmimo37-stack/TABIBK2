@@ -25,6 +25,8 @@
     rel="stylesheet"
 >
 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
 <style>
 
 *{
@@ -49,6 +51,8 @@ body{
     color:#fff;
 
     overflow-x:hidden;
+
+    padding-bottom:calc(92px + env(safe-area-inset-bottom));
 
     position:relative;
 
@@ -1173,13 +1177,100 @@ body::after{
 
 }
 
+
+/* =========================================================
+   TABIBK EXTENSIBLE BOTTOM NAVIGATION
+========================================================= */
+.tabibk-bottom-nav{
+    position:fixed;
+    z-index:1000;
+    right:0;
+    left:0;
+    bottom:0;
+    width:100%;
+    padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+    background:linear-gradient(135deg,rgba(25,12,35,.97),rgba(53,16,68,.97));
+    border-top:1px solid rgba(231,202,105,.62);
+    box-shadow:0 -12px 35px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.10);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+}
+.tabibk-bottom-nav__items{
+    width:min(100%,620px);
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:repeat(var(--nav-count,4),minmax(0,1fr));
+    gap:5px;
+}
+.tabibk-bottom-nav__item{
+    min-width:0;
+    min-height:58px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    padding:6px 3px;
+    border:1px solid transparent;
+    border-radius:15px;
+    color:#d8cddd;
+    text-decoration:none;
+    font-family:inherit;
+    font-size:10px;
+    font-weight:800;
+    line-height:1.35;
+    transition:background .2s ease,color .2s ease,transform .2s ease,border-color .2s ease;
+}
+.tabibk-bottom-nav__item i{
+    font-size:19px;
+    color:#d8b95c;
+    transition:transform .2s ease,color .2s ease;
+}
+.tabibk-bottom-nav__item:hover,
+.tabibk-bottom-nav__item:focus-visible{
+    color:#fff;
+    background:rgba(255,255,255,.08);
+    outline:2px solid rgba(231,202,105,.65);
+    outline-offset:2px;
+}
+.tabibk-bottom-nav__item:active{transform:scale(.96)}
+.tabibk-bottom-nav__item.is-active{
+    color:#fff4c8;
+    background:linear-gradient(145deg,rgba(231,202,105,.18),rgba(255,255,255,.055));
+    border-color:rgba(231,202,105,.38);
+}
+.tabibk-bottom-nav__item.is-active i{
+    color:#f2d477;
+    transform:translateY(-2px);
+}
+@media(min-width:700px){
+    .tabibk-bottom-nav{
+        right:50%;
+        left:auto;
+        width:min(620px,calc(100% - 32px));
+        transform:translateX(50%);
+        bottom:14px;
+        padding:9px 12px;
+        border:1px solid rgba(231,202,105,.48);
+        border-radius:21px;
+    }
+}
+@media(max-width:360px){
+    .tabibk-bottom-nav{padding-right:7px;padding-left:7px}
+    .tabibk-bottom-nav__item{font-size:9px;min-height:55px}
+    .tabibk-bottom-nav__item i{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){
+    .tabibk-bottom-nav__item,.tabibk-bottom-nav__item i{transition:none}
+}
+
 </style>
 
 </head>
 
 <body>
 
-<div class="page">
+<div class="page" id="top">
 
 
 <!-- الإدارة -->
@@ -1355,8 +1446,35 @@ body::after{
 
 </div>
 
+<nav class="tabibk-bottom-nav" aria-label="التنقل الرئيسي">
+    <div class="tabibk-bottom-nav__items" id="tabibkBottomNavItems"></div>
+</nav>
+
 
 <script>
+
+/* =====================================================
+   شريط سفلي قابل للتوسعة: أضف عناصر جديدة إلى هذه القائمة
+===================================================== */
+const tabibkBottomNavItems = [
+    { label: "الرئيسية", href: "#top", icon: "fa-house", active: true },
+    { label: "حجز موعد", href: "/patient.html", icon: "fa-calendar-check" },
+    { label: "دليل التلقيحات", href: "/health-center.html", icon: "fa-syringe" },
+    { label: "فضاء الطبيب", href: "/doctor.html", icon: "fa-user-doctor" }
+];
+
+(function renderTabibkBottomNav(){
+    const host = document.getElementById("tabibkBottomNavItems");
+    if (!host) return;
+    host.style.setProperty("--nav-count", String(tabibkBottomNavItems.length));
+    host.innerHTML = tabibkBottomNavItems.map(item => {
+        const active = item.active ? ' is-active" aria-current="page' : '';
+        return '<a class="tabibk-bottom-nav__item' + active + '" href="' +
+            item.href + '" aria-label="' + item.label + '">' +
+            '<i class="fa-solid ' + item.icon + '" aria-hidden="true"></i>' +
+            '<span>' + item.label + '</span></a>';
+    }).join("");
+})();
 
 /* =====================================================
    الطبيب — كما هو

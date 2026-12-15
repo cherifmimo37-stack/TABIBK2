@@ -13,7 +13,7 @@ test("vaccination directory has one shared patient booking form and valid inline
   assert.doesNotMatch(html,/name="appointmentDate"/,"Patients must not manually choose an appointment date");
   assert.match(html,/--p:#351044/,"Vaccination directory must match TABIBK purple brand");
   assert.match(html,/--g:#c5a04b/,"Vaccination directory must match TABIBK gold brand");
-  assert.match(html,/🎈[\\s\\S]*🧸|🧸[\\s\\S]*🎈/,"Child-friendly balloon and teddy decorations must be present");
+  assert.ok(html.includes("🎈") && html.includes("🧸") && html.includes("☁️"),"Child-friendly balloons, teddy and clouds must be present");
   const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].map(m=>m[1]).filter(x=>x.trim());
   assert.ok(scripts.length,"Inline application script must exist");
   scripts.forEach((source,index)=>assert.doesNotThrow(()=>new vm.Script(source),`Inline script ${index+1} must parse`));

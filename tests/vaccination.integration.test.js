@@ -44,7 +44,7 @@ test("vaccination registration, approval, persistent sessions and booking safegu
       address:"عنوان تجريبي",
       responsibleName:"مسؤول الاختبار",
       responsibleRole:"مسؤول إداري",
-      phone:"055"+suffix+"12",
+      phone:"05"+suffix,
       email:"vaccination-"+suffix+"@example.test",
       password:"StrongPass123",
       proofName:"proof.pdf",

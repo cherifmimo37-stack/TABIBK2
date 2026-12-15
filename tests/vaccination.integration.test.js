@@ -12,8 +12,9 @@ test("vaccination registration, approval, persistent sessions and booking safegu
   const pool=new Pool({connectionString:process.env.VACCINATION_TEST_DATABASE_URL});
   const adminKey="vaccination-integration-admin-key";
   const servers=[];
+  const pushEvents=[];
   const start=async()=>{
-    const router=createVaccinationRouter({pool,adminKey,wilayas});
+    const router=createVaccinationRouter({pool,adminKey,wilayas,sendPush:async(tokens,notification,data)=>{pushEvents.push({tokens,notification,data});}});
     await router.initialize();
     const app=express();
     app.use(express.json({limit:"3mb"}));
@@ -72,6 +73,8 @@ const registration={
     const token=login.data.token;
     assert.ok(token);
     const auth={authorization:"Bearer "+token};
+    const facilityDevice=await request(base,"/api/vaccination/facility/device-token",{method:"POST",headers:auth,body:{token:"facility-fcm-token-01234567890123456789"}});
+    assert.equal(facilityDevice.response.status,200);
     const weekday=2;
     const schedule=await request(base,"/api/vaccination/facility/schedules",{method:"POST",headers:auth,body:{vaccineName:"تلقيح تجريبي",ageGroup:"الأطفال",weekday,startTime:"09:00",endTime:"10:00",capacity:2,notes:"اختبار"}});
     assert.equal(schedule.response.status,201,JSON.stringify(schedule.data));
@@ -79,20 +82,26 @@ const registration={
     const restartedBase=await start();
     const restoredSession=await request(restartedBase,"/api/vaccination/me",{headers:auth});
     assert.equal(restoredSession.response.status,200,"Facility session must survive router/server restart");
-    const bookingBody={scheduleId,patientName:"ولي تجريبي",patientPhone:"0551111111",childName:"طفل تجريبي"};
+    const bookingBody={scheduleId,patientName:"ولي تجريبي",patientPhone:"0551111111",childName:"طفل تجريبي",fcmToken:"parent-fcm-token-01234567890123456789"};
     const expectedWeekday=weekday;
     const first=await request(base,"/api/vaccination/public/bookings",{method:"POST",body:bookingBody});
     assert.equal(first.response.status,201,JSON.stringify(first.data));
     assert.ok(first.data.booking.appointment_date,"Server must assign the appointment date from the selected session");
+    assert.equal(first.data.booking.booking_number,1,"First booking at a facility must be numbered 1");
+    assert.equal(pushEvents.length,1,"New booking must notify the facility");
+    assert.equal(pushEvents[0].data.type,"vaccination_booking_new");
     assert.equal(new Date(String(first.data.booking.appointment_date).slice(0,10)+"T12:00:00Z").getUTCDay(),expectedWeekday,"Assigned date must match the selected session weekday");
     const duplicate=await request(base,"/api/vaccination/public/bookings",{method:"POST",body:bookingBody});
     assert.equal(duplicate.response.status,409,"Duplicate active booking must be rejected");
     const second=await request(base,"/api/vaccination/public/bookings",{method:"POST",body:{...bookingBody,patientPhone:"0552222222",childName:"طفل ثان"}});
     assert.equal(second.response.status,201,JSON.stringify(second.data));
+    assert.equal(second.data.booking.booking_number,2,"Second booking at the same facility must be numbered 2");
     const overCapacity=await request(base,"/api/vaccination/public/bookings",{method:"POST",body:{...bookingBody,patientPhone:"0553333333",childName:"طفل ثالث"}});
     assert.equal(overCapacity.response.status,409,"Capacity must not be exceeded");
     const confirmed=await request(base,"/api/vaccination/facility/bookings/"+second.data.booking.id,{method:"PATCH",headers:auth,body:{status:"confirmed"}});
     assert.equal(confirmed.response.status,200,JSON.stringify(confirmed.data));
+    assert.equal(pushEvents.length,3,"Each new booking must notify the facility and the status change must notify the parent");
+    assert.equal(pushEvents[2].data.type,"vaccination_booking_status");
     const paused=await request(base,"/api/vaccination/facility/schedules/"+scheduleId,{method:"PATCH",headers:auth,body:{active:false}});
     assert.equal(paused.response.status,200);
     const hiddenSchedules=await request(base,"/api/vaccination/public/facilities/"+facility.id+"/schedules");

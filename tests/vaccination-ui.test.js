@@ -20,3 +20,14 @@ test("vaccination directory has one shared patient booking form and valid inline
   assert.ok(scripts.length,"Inline application script must exist");
   scripts.forEach((source,index)=>assert.doesNotThrow(()=>new vm.Script(source),`Inline script ${index+1} must parse`));
 });
+
+test("Android FCM background notifications use the audible lock-screen channel and app icon",()=>{
+  const manifest=fs.readFileSync("android/app/src/main/AndroidManifest.xml","utf8");
+  const activity=fs.readFileSync("android/app/src/main/java/com/tabibk/app/MainActivity.kt","utf8");
+  const server=fs.readFileSync("server.js","utf8");
+  assert.match(manifest,/default_notification_channel_id[\s\S]*?tabibk_notifications_v2/);
+  assert.match(manifest,/default_notification_icon[\s\S]*?@drawable\/ic_tabibk/);
+  assert.match(activity,/NotificationChannel\([\s\S]*?tabibk_notifications_v2/);
+  assert.match(activity,/R\.raw\.tabibk_notification/);
+  assert.match(server,/priority:\s*"high"[\s\S]*?channelId:\s*"tabibk_notifications_v2"[\s\S]*?sound:\s*"tabibk_notification"/);
+});

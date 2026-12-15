@@ -2,6 +2,7 @@ name: Vaccination PostgreSQL Integration
 on:
   pull_request:
     paths:
+      - "public/health-center.html"
       - "vaccination.js"
       - "wilayas.json"
       - "tests/**"
@@ -39,4 +40,4 @@ jobs:
         env:
           NODE_ENV: test
           VACCINATION_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/tabibk_vaccination_test
-        run: node --test tests/vaccination.integration.test.js
+        run: node --test tests/vaccination.integration.test.js tests/vaccination-ui.test.js

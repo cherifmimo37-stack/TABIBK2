@@ -313,37 +313,47 @@ override fun onPageFinished(
 
     
     private fun createTabibkNotificationChannel() {
-
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-
             val soundUri = Uri.parse(
                 "android.resource://$packageName/${R.raw.tabibk_notification}"
             )
-
             val audioAttributes = AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_NOTIFICATION)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build()
 
-            val channel = NotificationChannel(
+            val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+
+            // General channel used by vaccination, doctor, and account notifications.
+            val generalChannel = NotificationChannel(
+                "tabibk_notifications_v2",
+                "إشعارات طبيبك",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "إشعارات الحجوزات والتحديثات في تطبيق طبيبك"
+                enableVibration(true)
+                vibrationPattern = longArrayOf(0, 300, 200, 300)
+                setSound(soundUri, audioAttributes)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+            }
+
+            val patientChannel = NotificationChannel(
                 "tabibk_patient_reminders_v1",
                 "تذكيرات مواعيد المرضى",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "تذكيرات المرضى قبل موعد الطبيب"
+                description = "تذكيرات المرضى قبل الموعد"
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0, 300, 200, 300)
                 setSound(soundUri, audioAttributes)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
             }
 
-            val manager =
-                getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-
-            manager.createNotificationChannel(channel)
+            manager.createNotificationChannel(generalChannel)
+            manager.createNotificationChannel(patientChannel)
         }
     }
 
-    
     // ============================================================
     // INTRO VIDEO
     // File: app/src/main/res/raw/tabibk_intro.mp4

@@ -67,7 +67,7 @@ test("vaccination registration, approval, persistent sessions and booking safegu
     assert.equal(privateProof.response.status,401,"Proof must not be public");
     const proofDownload=await request(base,"/api/vaccination/admin/facilities/"+facility.id+"/proof",{headers:adminHeaders});
     assert.equal(proofDownload.response.status,200);
-    assert.match(proofDownload.response.headers.get("content-type")||"","application/pdf");
+    assert.equal((proofDownload.response.headers.get("content-type")||"").split(";")[0],"application/pdf");
     const approval=await request(base,"/api/vaccination/admin/facilities/"+facility.id+"/status",{method:"PATCH",headers:adminHeaders,body:{status:"approved",note:"تم التحقق"}});
     assert.equal(approval.response.status,200,JSON.stringify(approval.data));
     const visible=await request(base,"/api/vaccination/public/facilities");

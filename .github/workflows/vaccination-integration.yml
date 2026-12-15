@@ -2,7 +2,8 @@ name: Vaccination PostgreSQL Integration
 on:
   pull_request:
     paths:
-      - "public/health-center.html"\n      - "public/index.html"
+      - "public/health-center.html"
+      - "public/index.html"
       - "vaccination.js"
       - "wilayas.json"
       - "tests/**"

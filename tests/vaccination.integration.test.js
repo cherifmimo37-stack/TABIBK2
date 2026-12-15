@@ -102,6 +102,10 @@ const registration={
     assert.equal(confirmed.response.status,200,JSON.stringify(confirmed.data));
     assert.equal(pushEvents.length,3,"Each new booking must notify the facility and the status change must notify the parent");
     assert.equal(pushEvents[2].data.type,"vaccination_booking_status");
+    const repeatedConfirmation=await request(base,"/api/vaccination/facility/bookings/"+second.data.booking.id,{method:"PATCH",headers:auth,body:{status:"confirmed"}});
+    assert.equal(repeatedConfirmation.response.status,200);
+    assert.equal(repeatedConfirmation.data.unchanged,true,"Repeated status updates should be idempotent");
+    assert.equal(pushEvents.length,3,"Repeating the same status must not send a duplicate notification");
     const paused=await request(base,"/api/vaccination/facility/schedules/"+scheduleId,{method:"PATCH",headers:auth,body:{active:false}});
     assert.equal(paused.response.status,200);
     const hiddenSchedules=await request(base,"/api/vaccination/public/facilities/"+facility.id+"/schedules");

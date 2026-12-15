@@ -182,7 +182,7 @@ const vaccinationRouter = createVaccinationRouter({
         if (!firebaseMessaging || !Array.isArray(tokens) || !tokens.length) return;
         const uniqueTokens = [...new Set(tokens)].filter(Boolean).slice(0, 500);
         if (!uniqueTokens.length) return;
-        return firebaseMessaging.sendEachForMulticast({
+        const response = await firebaseMessaging.sendEachForMulticast({
             tokens: uniqueTokens,
             notification: {
                 title: String(notification.title || "طبيبك"),
@@ -190,8 +190,33 @@ const vaccinationRouter = createVaccinationRouter({
             },
             data: Object.fromEntries(
                 Object.entries(data).map(([key, value]) => [key, String(value)])
-            )
+            ),
+            android: {
+                priority: "high",
+                notification: {
+                    channelId: "tabibk_notifications_v2",
+                    sound: "tabibk_notification",
+                    visibility: "public"
+                }
+            }
         });
+
+        // Remove expired Firebase registrations so future sends target active devices only.
+        const invalidTokens = uniqueTokens.filter((deviceToken, index) => {
+            const result = response.responses[index];
+            const code = result?.error?.code || "";
+            return !result?.success && (
+                code === "messaging/registration-token-not-registered" ||
+                code === "messaging/invalid-registration-token"
+            );
+        });
+        if (invalidTokens.length) {
+            await pgPool.query(
+                "DELETE FROM vaccination_device_tokens WHERE token = ANY($1::text[])",
+                [invalidTokens]
+            );
+        }
+        return response;
     }
 });
 app.use("/api/vaccination", vaccinationRouter);

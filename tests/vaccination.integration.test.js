@@ -79,13 +79,12 @@ const registration={
     const restartedBase=await start();
     const restoredSession=await request(restartedBase,"/api/vaccination/me",{headers:auth});
     assert.equal(restoredSession.response.status,200,"Facility session must survive router/server restart");
-    const date=new Date();
-    date.setUTCDate(date.getUTCDate()+1);
-    while(date.getUTCDay()!==weekday)date.setUTCDate(date.getUTCDate()+1);
-    const appointmentDate=date.toISOString().slice(0,10);
-    const bookingBody={scheduleId,patientName:"ولي تجريبي",patientPhone:"0551111111",childName:"طفل تجريبي",appointmentDate};
+    const bookingBody={scheduleId,patientName:"ولي تجريبي",patientPhone:"0551111111",childName:"طفل تجريبي"};
+    const expectedWeekday=weekday;
     const first=await request(base,"/api/vaccination/public/bookings",{method:"POST",body:bookingBody});
     assert.equal(first.response.status,201,JSON.stringify(first.data));
+    assert.ok(first.data.booking.appointment_date,"Server must assign the appointment date from the selected session");
+    assert.equal(new Date(String(first.data.booking.appointment_date).slice(0,10)+"T12:00:00Z").getUTCDay(),expectedWeekday,"Assigned date must match the selected session weekday");
     const duplicate=await request(base,"/api/vaccination/public/bookings",{method:"POST",body:bookingBody});
     assert.equal(duplicate.response.status,409,"Duplicate active booking must be rejected");
     const second=await request(base,"/api/vaccination/public/bookings",{method:"POST",body:{...bookingBody,patientPhone:"0552222222",childName:"طفل ثان"}});

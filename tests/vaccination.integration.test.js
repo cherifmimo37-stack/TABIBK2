@@ -100,8 +100,8 @@ const registration={
     assert.equal(overCapacity.response.status,409,"Capacity must not be exceeded");
     const confirmed=await request(base,"/api/vaccination/facility/bookings/"+second.data.booking.id,{method:"PATCH",headers:auth,body:{status:"confirmed"}});
     assert.equal(confirmed.response.status,200,JSON.stringify(confirmed.data));
-    assert.equal(pushEvents.length,2,"Changing booking status must notify the parent");
-    assert.equal(pushEvents[1].data.type,"vaccination_booking_status");
+    assert.equal(pushEvents.length,3,"Each new booking must notify the facility and the status change must notify the parent");
+    assert.equal(pushEvents[2].data.type,"vaccination_booking_status");
     const paused=await request(base,"/api/vaccination/facility/schedules/"+scheduleId,{method:"PATCH",headers:auth,body:{active:false}});
     assert.equal(paused.response.status,200);
     const hiddenSchedules=await request(base,"/api/vaccination/public/facilities/"+facility.id+"/schedules");

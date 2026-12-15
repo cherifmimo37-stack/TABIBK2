@@ -1196,10 +1196,10 @@ body::after{
     -webkit-backdrop-filter:blur(18px);
 }
 .tabibk-bottom-nav__items{
-    width:min(100%,620px);
+    width:min(100%,280px);
     margin:0 auto;
     display:grid;
-    grid-template-columns:repeat(var(--nav-count,4),minmax(0,1fr));
+    grid-template-columns:repeat(var(--nav-count,1),minmax(0,1fr));
     gap:5px;
 }
 .tabibk-bottom-nav__item{
@@ -1262,6 +1262,140 @@ body::after{
 }
 @media(prefers-reduced-motion:reduce){
     .tabibk-bottom-nav__item,.tabibk-bottom-nav__item i{transition:none}
+}
+
+
+/* =========================================================
+   شاشة رئيسية ثابتة — لا تمرير عمودي أو أفقي
+   تخطيط مرن حسب ارتفاع وعرض الهاتف
+========================================================= */
+html,body{
+    width:100%;
+    height:100%;
+    min-height:0;
+    overflow:hidden;
+    overscroll-behavior:none;
+}
+body{
+    height:100vh;
+    height:100dvh;
+    min-height:0;
+    overflow:hidden;
+    padding:0;
+}
+.page{
+    width:100%;
+    height:100vh;
+    height:100dvh;
+    min-height:0;
+    overflow:hidden;
+    padding:
+        clamp(5px,1.3vh,13px)
+        clamp(7px,2.5vw,14px)
+        calc(82px + env(safe-area-inset-bottom));
+    justify-content:space-between;
+}
+.admin-top{flex:0 0 auto;margin:0}
+.admin-btn{padding:clamp(4px,.8vh,8px) 14px;font-size:clamp(10px,1.6vh,12px)}
+.logo-area{flex:0 0 auto;margin:0}
+.logo{
+    width:clamp(58px,13vh,96px);
+    height:clamp(58px,13vh,96px);
+    border-radius:clamp(18px,4vh,31px);
+}
+.logo::before{inset:7px;border-radius:inherit}
+.logo-heart{font-size:clamp(37px,8vh,59px)}
+.logo-title{margin-top:3px;font-size:clamp(21px,4vh,29px);line-height:1.25}
+.logo-subtitle{font-size:clamp(8px,1.5vh,10px)}
+.hero{
+    flex:0 0 auto;
+    margin:0 auto;
+}
+.hero h1{font-size:clamp(16px,3.1vh,22px);line-height:1.35}
+.hero p{font-size:clamp(8px,1.5vh,10px);margin-top:1px}
+.cards{
+    flex:1 1 auto;
+    min-height:0;
+    align-items:stretch;
+    gap:clamp(6px,2vw,13px);
+}
+.login-card{
+    height:100%;
+    min-height:0;
+    padding:clamp(7px,1.5vh,15px) clamp(5px,1.5vw,10px);
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    border-radius:clamp(16px,4vh,28px);
+}
+.avatar-wrap{
+    flex:0 1 auto;
+    width:clamp(68px,17vh,142px);
+    height:clamp(68px,17vh,142px);
+    max-width:100%;
+    margin:0 auto;
+}
+.card-description{
+    flex:1 1 auto;
+    min-height:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:clamp(3px,.8vh,10px) 0;
+    font-size:clamp(8px,1.55vh,10px);
+    line-height:1.65;
+}
+.enter-btn{
+    flex:0 0 auto;
+    height:clamp(34px,7vh,48px);
+    font-size:clamp(9px,1.7vh,12px);
+}
+.footer{
+    flex:0 0 auto;
+    margin:0;
+    font-size:clamp(7px,1.35vh,9px);
+}
+.tabibk-bottom-nav{
+    right:50%;
+    left:auto;
+    transform:translateX(50%);
+    width:min(280px,calc(100% - 24px));
+    bottom:0;
+    padding:5px 10px calc(5px + env(safe-area-inset-bottom));
+    border:1px solid rgba(231,202,105,.48);
+    border-bottom:0;
+    border-radius:18px 18px 0 0;
+}
+.tabibk-bottom-nav__items{width:100%;grid-template-columns:1fr}
+.tabibk-bottom-nav__item{
+    min-height:clamp(48px,8vh,58px);
+    font-size:clamp(10px,1.8vh,12px);
+    gap:3px;
+}
+.tabibk-bottom-nav__item i{font-size:clamp(18px,3.2vh,22px)}
+@media(max-height:560px){
+    .page{padding-top:4px;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+    .logo-subtitle,.footer{display:none}
+    .logo{width:clamp(48px,11vh,62px);height:clamp(48px,11vh,62px)}
+    .logo-heart{font-size:34px}
+    .hero h1{font-size:16px}
+    .avatar-wrap{width:clamp(58px,14vh,78px);height:clamp(58px,14vh,78px)}
+    .login-card{padding:5px}
+    .enter-btn{height:32px}
+    .tabibk-bottom-nav__item{min-height:48px}
+}
+@media(max-width:320px){
+    .page{padding-left:5px;padding-right:5px}
+    .cards{gap:5px}
+    .login-card{padding-left:4px;padding-right:4px}
+    .card-description{font-size:8px}
+}
+@media (orientation:landscape) and (max-height:500px){
+    .page{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+    .logo{width:48px;height:48px}
+    .logo-heart{font-size:30px}
+    .hero p{display:none}
+    .avatar-wrap{width:58px;height:58px}
 }
 
 </style>
@@ -1457,10 +1591,7 @@ body::after{
    شريط سفلي قابل للتوسعة: أضف عناصر جديدة إلى هذه القائمة
 ===================================================== */
 const tabibkBottomNavItems = [
-    { label: "الرئيسية", href: "#top", icon: "fa-house", active: true },
-    { label: "حجز موعد", href: "/patient.html", icon: "fa-calendar-check" },
-    { label: "دليل التلقيحات", href: "/health-center.html", icon: "fa-syringe" },
-    { label: "فضاء الطبيب", href: "/doctor.html", icon: "fa-user-doctor" }
+    { label: "دليل التلقيحات", href: "/health-center.html", icon: "fa-syringe", active: true }
 ];
 
 (function renderTabibkBottomNav(){

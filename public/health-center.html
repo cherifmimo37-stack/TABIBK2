@@ -1,27 +1,57 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#477fb8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><title>دليل التلقيحات | طبيبك</title>
 <style>
-:root{--p:#477fb8;--p2:#35699f;--pink:#d982ad;--bg:#f4f8fc;--ink:#26384b;--muted:#718096;--line:#dce7f1}
-*{box-sizing:border-box}body{margin:0;font-family:"Cairo",Tahoma,Arial,sans-serif;color:var(--ink);background:linear-gradient(150deg,#f8fbff,#f3f7fc);overflow-x:hidden}
+:root{--p:#087f94;--p2:#0b91a5;--teal:#20b4b2;--aqua:#dff7f8;--pink:#bceee9;--gold:#ffc94d;--bg:#eaf8fa;--ink:#285c67;--muted:#7a9298;--line:#dcebed}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Cairo",Tahoma,Arial,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 8% 15%,rgba(173,235,244,.72),transparent 34%),radial-gradient(ellipse at 90% 58%,rgba(255,239,190,.65),transparent 30%),linear-gradient(155deg,#dff6fa 0%,#eefbfa 48%,#fff9e9 100%);overflow-x:hidden}
 main{position:relative;z-index:1;max-width:1080px;margin:auto;padding:20px 15px 50px}
-.hero{position:relative;overflow:hidden;border-radius:25px;padding:clamp(24px,5vw,40px);color:#fff;background:linear-gradient(120deg,#35699f,#477fb8 65%,#6e9bc8);box-shadow:0 15px 34px #35699f25}
-.hero:before{content:"💉";position:absolute;left:7%;top:8px;font-size:clamp(45px,8vw,78px);opacity:.22;transform:rotate(-18deg)}.hero:after{content:"🩺";position:absolute;left:23%;bottom:-24px;font-size:clamp(65px,10vw,105px);opacity:.18}
-.hero h1{position:relative;z-index:1;font-size:clamp(23px,4vw,34px);font-weight:900}.hero p{position:relative;z-index:1;max-width:700px;font-size:14px;line-height:2;color:#f1f7ff}
-.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.tabs button,.btn{font-family:inherit;border:0;border-radius:13px;min-height:45px;padding:10px 17px;font-size:13px;font-weight:800;cursor:pointer;transition:transform .18s,box-shadow .18s}
-.tabs button{background:#fff;color:var(--p);border:1px solid var(--line);box-shadow:0 4px 13px #35699f0b}.tabs button.active,.btn{background:linear-gradient(125deg,#477fb8,#35699f);color:#fff;box-shadow:0 7px 17px #35699f25}.btn.gold{background:linear-gradient(125deg,#e9a9c7,#d982ad);color:#fff;box-shadow:0 7px 17px #d982ad2b}
-.btn:hover,.tabs button:hover{transform:translateY(-2px);box-shadow:0 10px 22px #35699f20}.btn:disabled{opacity:.55;cursor:wait;transform:none}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e3a5c2;outline-offset:2px}
-.card{margin:15px 0;padding:clamp(17px,3vw,24px);border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.97);box-shadow:0 10px 26px #35699f0c}.card h2,.card h3{color:var(--p);font-weight:900}.card h2{font-size:20px;margin-bottom:14px}.card h3{font-size:17px;margin-bottom:12px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:8px}.full{grid-column:1/-1}label{font-size:13px;font-weight:800;color:#43566b}
-input,select,textarea{font:inherit;width:100%;min-height:47px;padding:12px;border:1px solid #d8e4ef;border-radius:12px;background:#fff;color:#26384b;outline:none;transition:.18s}input:focus,select:focus,textarea:focus{border-color:#79a5d0;box-shadow:0 0 0 4px #477fb818}textarea{min-height:85px}
-.note{margin:12px 0;padding:13px;border:1px solid #f0dce7;border-radius:14px;background:linear-gradient(110deg,#edf5fc,#fff1f7);color:#4d6177;line-height:1.9}.muted{color:var(--muted);font-size:13px;line-height:1.8}.hidden{display:none!important}
-.msg{display:none;margin:12px 0;padding:14px;border-radius:13px;font-weight:700}.msg.show{display:block}.error{background:#fff0f1;color:#8b353d}.ok{background:#edf8f1;color:#27623a}
-.item{margin:13px 0;padding:17px;border:1px solid #dfebf5;border-radius:18px;background:linear-gradient(145deg,#fff,#f8fbff);box-shadow:0 6px 18px #35699f09}.item h3{margin:0 0 7px;color:var(--p);font-size:17px}
-.badge{display:inline-block;padding:6px 12px;border:1px solid #f0dce7;border-radius:30px;background:#fff1f7;color:#a6537d;font-size:12px;font-weight:800}.schedule{margin-top:12px;padding:15px;border:1px solid #dce8f3;border-radius:15px;background:linear-gradient(120deg,#f5faff,#fff7fb)}.schedule strong{color:var(--p);font-size:15px}.schedule .muted{margin:7px 0}
-.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row>*{flex:1}.foot{text-align:center;margin-top:22px;padding-top:12px;color:var(--muted);font-size:12px}
-#bookingPanel{border:2px solid #e8bfd2;background:linear-gradient(145deg,#fff,#fff8fb)}#bookingPanel h2:before{content:"💉";margin-left:9px}#selectedSchedule{padding:12px;border:1px dashed #d982ad;border-radius:13px;background:#fff2f8;color:#4d6177;font-weight:800;line-height:1.9}#bookingForm .btn{min-width:190px}
-.booking-number{display:inline-flex;align-items:center;gap:6px;margin:4px 0;padding:5px 11px;border-radius:30px;background:#eaf3fb;color:#35699f;font-weight:900}
-@media(max-width:650px){main{padding:12px 10px 35px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.hero{border-radius:21px;padding:22px 18px}.hero p{font-size:12px}.tabs{display:grid;grid-template-columns:1fr 1fr}.tabs button{font-size:11px;padding:10px 8px}.tabs button:last-child{grid-column:1/-1}.card{border-radius:17px}.item{padding:14px}.btn{width:100%}.row>*{flex-basis:100%}#bookingForm .btn{min-width:0}}
+.hero{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.6);border-radius:27px;padding:clamp(24px,5vw,40px);color:#fff;background:linear-gradient(112deg,#087f9a 0%,#16a5ad 54%,#48c5ae 100%);box-shadow:0 15px 34px rgba(10,139,157,.18)}
+.hero:before{content:"🌈";position:absolute;left:7%;top:8px;font-size:clamp(45px,8vw,78px);opacity:.2;transform:rotate(-12deg)}
+.hero:after{content:"🧸";position:absolute;left:12%;bottom:-20px;font-size:clamp(65px,10vw,105px);opacity:.2}
+.hero h1{position:relative;z-index:1;font-size:clamp(23px,4vw,34px);font-weight:900;color:#fff}
+.hero p{position:relative;z-index:1;max-width:700px;font-size:14px;line-height:2;color:#f1ffff}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.tabs button,.btn{font-family:inherit;border:0;border-radius:17px;min-height:49px;padding:11px 18px;font-size:14px;font-weight:900;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.tabs button{background:rgba(255,255,255,.94);color:var(--p);border:1px solid #e1eff0;box-shadow:0 5px 15px rgba(8,127,148,.07)}
+.tabs button.active,.btn{background:linear-gradient(120deg,#07899f,#25afb0);color:#fff;box-shadow:0 8px 19px rgba(8,137,159,.18)}
+.btn.gold{background:linear-gradient(120deg,#ffdc70,#f5b932);color:#73500a;box-shadow:0 8px 18px rgba(241,184,48,.2)}
+.btn:hover,.tabs button:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(8,127,148,.16)}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f3c95e;outline-offset:2px}
+.card{margin:16px 0;padding:clamp(18px,3vw,25px);border:1px solid rgba(213,232,234,.9);border-radius:25px;background:rgba(255,255,255,.96);box-shadow:0 10px 28px rgba(13,116,133,.08)}
+.card h2,.card h3{color:var(--p);font-weight:900}
+.card h2{font-size:clamp(19px,3vw,23px);margin-bottom:15px}
+.card h3{font-size:17px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:8px}
+.full{grid-column:1/-1}
+label{font-size:14px;font-weight:800;color:#456b73}
+input,select,textarea{font:inherit;width:100%;min-height:51px;padding:13px 15px;border:1px solid #d8e7e9;border-radius:17px;background:#fbfefe;color:#285c67;outline:none;transition:.18s}
+input:focus,select:focus,textarea:focus{border-color:#55b8bd;box-shadow:0 0 0 4px rgba(32,180,178,.12)}
+textarea{min-height:90px}
+.note{margin:13px 0;padding:14px;border:1px solid #cdebe9;border-radius:18px;background:linear-gradient(110deg,#e8f7fc,#e8faf3);color:#426b73;line-height:1.9}
+.muted{color:var(--muted);font-size:13px;line-height:1.9}
+.hidden{display:none!important}
+.msg{display:none;margin:12px 0;padding:14px;border-radius:15px;font-weight:700}
+.msg.show{display:block}
+.error{background:#fff0f1;color:#8b353d}
+.ok{background:#edf8f1;color:#27623a}
+.item{margin:14px 0;padding:19px;border:1px solid #dcebed;border-radius:23px;background:linear-gradient(145deg,#fff,#f8fefe);box-shadow:0 6px 18px rgba(8,127,148,.06)}
+.item h3{margin:0 0 8px;color:var(--p);font-size:18px}
+.badge{display:inline-block;padding:8px 14px;border:1px solid #cfece9;border-radius:30px;background:#e6f8f5;color:#287c78;font-size:13px;font-weight:900}
+.schedule{margin-top:13px;padding:17px;border:1px solid #dcebed;border-radius:21px;background:linear-gradient(120deg,#f8fefe,#f4fcfb)}
+.schedule strong{color:var(--p);font-size:16px}
+.schedule .muted{margin:8px 0}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row>*{flex:1}
+.foot{text-align:center;margin-top:23px;padding-top:12px;color:var(--muted);font-size:12px}
+#bookingPanel{border:1px solid #d8eceb;background:rgba(255,255,255,.97)}
+#bookingPanel h2:before{content:"💉";margin-left:9px}
+#selectedSchedule{padding:13px;border:1px dashed #9edbd5;border-radius:16px;background:#effbf9;color:#426b73;font-weight:800;line-height:1.9}
+#bookingForm .btn{min-width:190px}
+.booking-number{display:inline-flex;align-items:center;gap:6px;margin:4px 0;padding:6px 12px;border-radius:30px;background:#e7f8f6;color:#087f94;font-weight:900}
+@media(max-width:650px){main{padding:12px 10px 35px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.hero{border-radius:23px;padding:22px 18px}.hero p{font-size:13px}.tabs{display:grid;grid-template-columns:1fr 1fr}.tabs button{font-size:12px;padding:10px 8px}.tabs button:last-child{grid-column:1/-1}.card{border-radius:23px}.item{padding:15px}.btn{width:100%}.row>*{flex-basis:100%}#bookingForm .btn{min-width:0}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style></head><body><main>
 <header class="hero"><h1>🌈 دليل التلقيحات للأطفال</h1><p>خطوة صغيرة لحماية كبيرة 💙 اكتشف حصص التلقيح لدى المؤسسات الصحية العمومية المعتمدة، واختر الموعد المناسب لطفلك بكل سهولة وأمان.</p></header>

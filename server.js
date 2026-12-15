@@ -177,7 +177,22 @@ if (process.env.DATABASE_URL) {
 const vaccinationRouter = createVaccinationRouter({
     pool: pgPool,
     adminKey: ADMIN_KEY,
-    wilayas: WILAYAS_DATA
+    wilayas: WILAYAS_DATA,
+    sendPush: async (tokens, notification, data = {}) => {
+        if (!firebaseMessaging || !Array.isArray(tokens) || !tokens.length) return;
+        const uniqueTokens = [...new Set(tokens)].filter(Boolean).slice(0, 500);
+        if (!uniqueTokens.length) return;
+        return firebaseMessaging.sendEachForMulticast({
+            tokens: uniqueTokens,
+            notification: {
+                title: String(notification.title || "طبيبك"),
+                body: String(notification.body || "")
+            },
+            data: Object.fromEntries(
+                Object.entries(data).map(([key, value]) => [key, String(value)])
+            )
+        });
+    }
 });
 app.use("/api/vaccination", vaccinationRouter);
 

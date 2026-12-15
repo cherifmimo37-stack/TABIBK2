@@ -12,8 +12,9 @@ test("vaccination registration, approval, persistent sessions and booking safegu
   const pool=new Pool({connectionString:process.env.VACCINATION_TEST_DATABASE_URL});
   const adminKey="vaccination-integration-admin-key";
   const servers=[];
+  const pushEvents=[];
   const start=async()=>{
-    const pushEvents=[];const router=createVaccinationRouter({pool,adminKey,wilayas,sendPush:async(tokens,notification,data)=>{pushEvents.push({tokens,notification,data});}});
+    const router=createVaccinationRouter({pool,adminKey,wilayas,sendPush:async(tokens,notification,data)=>{pushEvents.push({tokens,notification,data});}});
     await router.initialize();
     const app=express();
     app.use(express.json({limit:"3mb"}));

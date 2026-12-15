@@ -19,7 +19,7 @@ test("vaccination directory has one shared patient booking form and valid inline
   assert.match(html,/id="browseTab"[^>]*>🔎 البحث عن مؤسسة/,"Search must be the first primary action");
   assert.match(html,/id="registerTab"[^>]*>🏥 تسجيل مؤسسة جديدة/,"Facility registration must be the second action");
   assert.match(html,/id="loginTab"[^>]*>🔐 دخول المؤسسة/,"Facility login must be the third action");
-  assert.match(html,/id="loginForm"[\\s\\S]*?<button class="btn" type="submit"/,"Facility login must use an explicit submit button");
+  assert.match(html,/id="loginForm"[\s\S]*?<button class="btn" type="submit"/,"Facility login must use an explicit submit button");
   assert.match(html,/في انتظار التأكيد/,"Facility booking status must be translated to Arabic");
   assert.match(html,/data-status="confirmed"/,"Pending bookings must offer a confirmation action");
   assert.match(html,/data-status="completed"/,"Confirmed bookings must offer completion action");

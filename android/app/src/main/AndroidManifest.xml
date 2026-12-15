@@ -14,6 +14,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Tabibk">
 
+        <!-- Channel used by FCM when Android displays notifications in the background/lock screen. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="tabibk_notifications_v2" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true">

@@ -7,6 +7,7 @@ const express = require("express");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const { createVaccinationRouter } = require("./vaccination");
 
 const admin = require("firebase-admin");
 // ============================================================
@@ -172,6 +173,13 @@ if (process.env.DATABASE_URL) {
         "DATABASE_URL is not configured."
     );
 }
+
+const vaccinationRouter = createVaccinationRouter({
+    pool: pgPool,
+    adminKey: ADMIN_KEY,
+    wilayas: WILAYAS_DATA
+});
+app.use("/api/vaccination", vaccinationRouter);
 
 // ============================================================
 // EMPTY DATABASE
@@ -830,6 +838,8 @@ async function initializeDatabase() {
             await pgPool.query(
                 "SELECT 1"
             );
+
+            await vaccinationRouter.initialize();
 
             await pgPool.query(
                 `

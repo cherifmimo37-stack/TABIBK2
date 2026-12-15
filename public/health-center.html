@@ -89,6 +89,13 @@ function msg(t,k){$("msg").textContent=t;$("msg").className="msg show "+(k==="er
 async function api(path,opt={}){const h={...(opt.headers||{})};if(token)h.Authorization="Bearer "+token;if(opt.body&&typeof opt.body!=="string"){h["Content-Type"]="application/json";opt.body=JSON.stringify(opt.body);}const r=await fetch(API+path,{...opt,headers:h}),d=await r.json().catch(()=>({success:false,message:"استجابة غير صالحة"}));if(!r.ok||!d.success)throw Error(d.message||"تعذر تنفيذ الطلب");return d;}
 async function syncVaccinationPushToken(){if(!androidFcmToken)return;try{if(token){await api("/facility/device-token",{method:"POST",body:{token:androidFcmToken}});}else{const p=$("bookingForm").elements.patientPhone.value;if(p)await api("/public/device-token",{method:"POST",body:{token:androidFcmToken,patientPhone:p}});}}catch(e){console.warn("Vaccination push token registration:",e.message);}}
 window.setTabibkAndroidFcmToken=function(value){androidFcmToken=String(value||"").trim();syncVaccinationPushToken();};
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncVaccinationPushToken();});
+ window.addEventListener("focus",syncVaccinationPushToken);
+ // Keep the parent's current device token linked as soon as a valid phone is entered.
+ const patientPhoneInput=$("bookingForm").elements.patientPhone;
+ patientPhoneInput.addEventListener("change",syncVaccinationPushToken);
+ patientPhoneInput.addEventListener("blur",syncVaccinationPushToken);
+ patientPhoneInput.addEventListener("input",()=>{if(patientPhoneInput.value.trim().length>=9)syncVaccinationPushToken();});
 async function loadWilayas(){const r=await fetch("/api/wilayas"),d=await r.json();ws=d.wilayas||[];["filterWilaya","regWilaya"].forEach(id=>ws.forEach(w=>{const o=document.createElement("option");o.value=w.id;o.textContent=w.name;$(id).appendChild(o);}));}
 function municipalities(code,id,label){const s=$(id);s.innerHTML='<option value="">'+label+'</option>';const w=ws.find(x=>String(x.id)===String(code));(w?.municipalities||[]).forEach(m=>{const o=document.createElement("option");o.value=m;o.textContent=m;s.appendChild(o);});s.disabled=!w;}
 $("filterWilaya").onchange=e=>municipalities(e.target.value,"filterMunicipality","كل البلديات");$("regWilaya").onchange=e=>municipalities(e.target.value,"regMunicipality","اختر البلدية");

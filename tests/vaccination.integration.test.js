@@ -35,8 +35,7 @@ test("vaccination registration, approval, persistent sessions and booking safegu
     const suffix=String(Date.now()).slice(-8);
     const wilaya=wilayas.find(x=>String(x.code)==="2");
     const commune=wilaya.communes[0].name;
-    const proof=Buffer.from("%PDF-1.4\\nVaccination integration test\\n").toString("base64");
-    const registration={
+const registration={
       name:"مؤسسة اختبار التلقيح "+suffix,
       type:"مؤسسة عمومية للصحة الجوارية",
       wilayaCode:"2",
@@ -46,10 +45,7 @@ test("vaccination registration, approval, persistent sessions and booking safegu
       responsibleRole:"مسؤول إداري",
       phone:"05"+suffix,
       email:"vaccination-"+suffix+"@example.test",
-      password:"StrongPass123",
-      proofName:"proof.pdf",
-      proofMime:"application/pdf",
-      proofBase64:proof
+      password:"StrongPass123"
     };
     const submitted=await request(base,"/api/vaccination/register",{method:"POST",body:registration});
     assert.equal(submitted.response.status,201,JSON.stringify(submitted.data));
@@ -63,11 +59,10 @@ test("vaccination registration, approval, persistent sessions and booking safegu
     assert.equal(list.response.status,200);
     const facility=list.data.facilities.find(x=>x.name===registration.name);
     assert.ok(facility,"New facility must appear in admin queue");
-    const privateProof=await request(base,"/api/vaccination/admin/facilities/"+facility.id+"/proof");
-    assert.equal(privateProof.response.status,401,"Proof must not be public");
-    const proofDownload=await request(base,"/api/vaccination/admin/facilities/"+facility.id+"/proof",{headers:adminHeaders});
-    assert.equal(proofDownload.response.status,200);
-    assert.equal((proofDownload.response.headers.get("content-type")||"").split(";")[0],"application/pdf");
+    const removedProofRoute=await request(base,"/api/vaccination/admin/facilities/"+facility.id+"/proof",{headers:adminHeaders});
+    assert.equal(removedProofRoute.response.status,404,"Proof download route must be removed");
+    const proofColumns=await pool.query("SELECT column_name FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='vaccination_facilities' AND column_name IN ('proof_mime','proof_name','proof_data')");
+    assert.equal(proofColumns.rowCount,0,"Stored proof columns must be dropped by migration");
     const approval=await request(base,"/api/vaccination/admin/facilities/"+facility.id+"/status",{method:"PATCH",headers:adminHeaders,body:{status:"approved",note:"تم التحقق"}});
     assert.equal(approval.response.status,200,JSON.stringify(approval.data));
     const visible=await request(base,"/api/vaccination/public/facilities");

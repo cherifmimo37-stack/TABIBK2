@@ -106,6 +106,15 @@ const registration={
     assert.equal(repeatedConfirmation.response.status,200);
     assert.equal(repeatedConfirmation.data.unchanged,true,"Repeated status updates should be idempotent");
     assert.equal(pushEvents.length,3,"Repeating the same status must not send a duplicate notification");
+    const completed=await request(base,"/api/vaccination/facility/bookings/"+second.data.booking.id,{method:"PATCH",headers:auth,body:{status:"completed"}});
+    assert.equal(completed.response.status,200,"Confirmed bookings can be marked completed");
+    const reopenCompleted=await request(base,"/api/vaccination/facility/bookings/"+second.data.booking.id,{method:"PATCH",headers:auth,body:{status:"confirmed"}});
+    assert.equal(reopenCompleted.response.status,409,"Completed bookings cannot be reopened");
+    const cancelled=await request(base,"/api/vaccination/facility/bookings/"+first.data.booking.id,{method:"PATCH",headers:auth,body:{status:"cancelled"}});
+    assert.equal(cancelled.response.status,200,"Pending bookings can be cancelled");
+    const reopenCancelled=await request(base,"/api/vaccination/facility/bookings/"+first.data.booking.id,{method:"PATCH",headers:auth,body:{status:"confirmed"}});
+    assert.equal(reopenCancelled.response.status,409,"Cancelled bookings cannot be reopened");
+    assert.equal(pushEvents.length,4,"Only the completed booking with an active parent token receives a status push");
     const paused=await request(base,"/api/vaccination/facility/schedules/"+scheduleId,{method:"PATCH",headers:auth,body:{active:false}});
     assert.equal(paused.response.status,200);
     const hiddenSchedules=await request(base,"/api/vaccination/public/facilities/"+facility.id+"/schedules");

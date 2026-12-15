@@ -1,0 +1,114 @@
+"use strict";
+const {test}=require("node:test");
+const assert=require("node:assert/strict");
+const express=require("express");
+const {Pool}=require("pg");
+const wilayas=require("../wilayas.json");
+const {createVaccinationRouter}=require("../vaccination");
+
+test("vaccination registration, approval, persistent sessions and booking safeguards",async()=>{
+  assert.equal(process.env.NODE_ENV,"test","Refusing to run outside NODE_ENV=test");
+  assert.ok(process.env.VACCINATION_TEST_DATABASE_URL,"VACCINATION_TEST_DATABASE_URL is required");
+  const pool=new Pool({connectionString:process.env.VACCINATION_TEST_DATABASE_URL});
+  const adminKey="vaccination-integration-admin-key";
+  const servers=[];
+  const start=async()=>{
+    const router=createVaccinationRouter({pool,adminKey,wilayas});
+    await router.initialize();
+    const app=express();
+    app.use(express.json({limit:"3mb"}));
+    app.use("/api/vaccination",router);
+    const server=await new Promise((resolve,reject)=>{const x=app.listen(0,()=>resolve(x));x.once("error",reject);});
+    servers.push(server);
+    return "http://127.0.0.1:"+server.address().port;
+  };
+  const request=async(base,path,{method="GET",body,headers={}}={})=>{
+    const response=await fetch(base+path,{method,headers:{...(body?{"content-type":"application/json"}:{}),...headers},body:body?JSON.stringify(body):undefined});
+    const contentType=response.headers.get("content-type")||"";
+    const data=contentType.includes("application/json")?await response.json():Buffer.from(await response.arrayBuffer());
+    return {response,data};
+  };
+  try{
+    await pool.query("SELECT 1");
+    const base=await start();
+    await pool.query("TRUNCATE vaccination_sessions,vaccination_audit_logs,vaccination_bookings,vaccination_schedules,vaccination_users,vaccination_facilities RESTART IDENTITY CASCADE");
+    const suffix=String(Date.now()).slice(-8);
+    const wilaya=wilayas.find(x=>String(x.code)==="2");
+    const commune=wilaya.communes[0].name;
+    const proof=Buffer.from("%PDF-1.4\\nVaccination integration test\\n").toString("base64");
+    const registration={
+      name:"مؤسسة اختبار التلقيح "+suffix,
+      type:"مؤسسة عمومية للصحة الجوارية",
+      wilayaCode:"2",
+      municipality:commune,
+      address:"عنوان تجريبي",
+      responsibleName:"مسؤول الاختبار",
+      responsibleRole:"مسؤول إداري",
+      phone:"055"+suffix+"12",
+      email:"vaccination-"+suffix+"@example.test",
+      password:"StrongPass123",
+      proofName:"proof.pdf",
+      proofMime:"application/pdf",
+      proofBase64:proof
+    };
+    const submitted=await request(base,"/api/vaccination/register",{method:"POST",body:registration});
+    assert.equal(submitted.response.status,201,JSON.stringify(submitted.data));
+    const hidden=await request(base,"/api/vaccination/public/facilities");
+    assert.equal(hidden.response.status,200);
+    assert.equal(hidden.data.facilities.length,0,"Pending facilities must not be public");
+    const pendingLogin=await request(base,"/api/vaccination/login",{method:"POST",body:{identifier:registration.email,password:registration.password}});
+    assert.equal(pendingLogin.response.status,403,"Pending facility must not log in");
+    const adminHeaders={"x-admin-key":adminKey};
+    const list=await request(base,"/api/vaccination/admin/facilities",{headers:adminHeaders});
+    assert.equal(list.response.status,200);
+    const facility=list.data.facilities.find(x=>x.name===registration.name);
+    assert.ok(facility,"New facility must appear in admin queue");
+    const privateProof=await request(base,"/api/vaccination/admin/facilities/"+facility.id+"/proof");
+    assert.equal(privateProof.response.status,401,"Proof must not be public");
+    const proofDownload=await request(base,"/api/vaccination/admin/facilities/"+facility.id+"/proof",{headers:adminHeaders});
+    assert.equal(proofDownload.response.status,200);
+    assert.match(proofDownload.response.headers.get("content-type")||"","application/pdf");
+    const approval=await request(base,"/api/vaccination/admin/facilities/"+facility.id+"/status",{method:"PATCH",headers:adminHeaders,body:{status:"approved",note:"تم التحقق"}});
+    assert.equal(approval.response.status,200,JSON.stringify(approval.data));
+    const visible=await request(base,"/api/vaccination/public/facilities");
+    assert.equal(visible.data.facilities.length,1);
+    const login=await request(base,"/api/vaccination/login",{method:"POST",body:{identifier:registration.email,password:registration.password}});
+    assert.equal(login.response.status,200,JSON.stringify(login.data));
+    const token=login.data.token;
+    assert.ok(token);
+    const auth={authorization:"Bearer "+token};
+    const weekday=2;
+    const schedule=await request(base,"/api/vaccination/facility/schedules",{method:"POST",headers:auth,body:{vaccineName:"تلقيح تجريبي",ageGroup:"الأطفال",weekday,startTime:"09:00",endTime:"10:00",capacity:2,notes:"اختبار"}});
+    assert.equal(schedule.response.status,201,JSON.stringify(schedule.data));
+    const scheduleId=schedule.data.schedule.id;
+    const restartedBase=await start();
+    const restoredSession=await request(restartedBase,"/api/vaccination/me",{headers:auth});
+    assert.equal(restoredSession.response.status,200,"Facility session must survive router/server restart");
+    const date=new Date();
+    date.setUTCDate(date.getUTCDate()+1);
+    while(date.getUTCDay()!==weekday)date.setUTCDate(date.getUTCDate()+1);
+    const appointmentDate=date.toISOString().slice(0,10);
+    const bookingBody={scheduleId,patientName:"ولي تجريبي",patientPhone:"0551111111",childName:"طفل تجريبي",appointmentDate};
+    const first=await request(base,"/api/vaccination/public/bookings",{method:"POST",body:bookingBody});
+    assert.equal(first.response.status,201,JSON.stringify(first.data));
+    const duplicate=await request(base,"/api/vaccination/public/bookings",{method:"POST",body:bookingBody});
+    assert.equal(duplicate.response.status,409,"Duplicate active booking must be rejected");
+    const second=await request(base,"/api/vaccination/public/bookings",{method:"POST",body:{...bookingBody,patientPhone:"0552222222",childName:"طفل ثان"}});
+    assert.equal(second.response.status,201,JSON.stringify(second.data));
+    const overCapacity=await request(base,"/api/vaccination/public/bookings",{method:"POST",body:{...bookingBody,patientPhone:"0553333333",childName:"طفل ثالث"}});
+    assert.equal(overCapacity.response.status,409,"Capacity must not be exceeded");
+    const confirmed=await request(base,"/api/vaccination/facility/bookings/"+second.data.booking.id,{method:"PATCH",headers:auth,body:{status:"confirmed"}});
+    assert.equal(confirmed.response.status,200,JSON.stringify(confirmed.data));
+    const paused=await request(base,"/api/vaccination/facility/schedules/"+scheduleId,{method:"PATCH",headers:auth,body:{active:false}});
+    assert.equal(paused.response.status,200);
+    const hiddenSchedules=await request(base,"/api/vaccination/public/facilities/"+facility.id+"/schedules");
+    assert.equal(hiddenSchedules.data.schedules.length,0,"Paused schedule must not be public");
+    const audit=await pool.query("SELECT action FROM vaccination_audit_logs WHERE facility_id=$1",[facility.id]);
+    const actions=audit.rows.map(x=>x.action);
+    for(const action of ["registration_submitted","facility_status_changed","schedule_created","booking_created","booking_status_changed","schedule_status_changed"])assert.ok(actions.includes(action),"Missing audit event: "+action);
+  }finally{
+    for(const server of servers)await new Promise(resolve=>server.close(resolve));
+    await pool.query("TRUNCATE vaccination_sessions,vaccination_audit_logs,vaccination_bookings,vaccination_schedules,vaccination_users,vaccination_facilities RESTART IDENTITY CASCADE").catch(()=>{});
+    await pool.end();
+  }
+});

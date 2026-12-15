@@ -11,8 +11,9 @@ test("vaccination directory has one shared patient booking form and valid inline
   assert.match(html,/id="bookingPanel"[^>]*class="card hidden"/,"Shared booking form should start hidden");
   assert.match(html,/data-choose-schedule/,"Each schedule should select the shared booking form");
   assert.doesNotMatch(html,/name="appointmentDate"/,"Patients must not manually choose an appointment date");
-  assert.match(html,/--p:#477fb8/,"Vaccination directory must use the requested blue theme");
-  assert.match(html,/--pink:#d982ad/,"Vaccination directory must retain soft pink accents");
+  assert.match(html,/--p:#087f94/,"Vaccination directory must use the requested teal theme");
+  assert.match(html,/--gold:#ffc94d/,"Vaccination directory must retain golden yellow accents");
+  assert.match(html,/linear-gradient\(112deg,#087f9a 0%,#16a5ad 54%,#48c5ae 100%\)/,"Vaccination hero must use the teal-to-aqua gradient");
   assert.match(html,/window\.setTabibkAndroidFcmToken/,"Android FCM token bridge must be available");
   assert.match(html,/booking_number/,"The parent confirmation must show the sequential booking number");
   const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].map(m=>m[1]).filter(x=>x.trim());

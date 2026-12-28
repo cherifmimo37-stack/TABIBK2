@@ -179,7 +179,10 @@ const vaccinationRouter = createVaccinationRouter({
     adminKey: ADMIN_KEY,
     wilayas: WILAYAS_DATA,
     sendPush: async (tokens, notification, data = {}) => {
-        if (!firebaseMessaging || !Array.isArray(tokens) || !tokens.length) return;
+        if (!firebaseMessaging) {
+            throw new Error("Firebase Admin is not initialized; push notification was not sent.");
+        }
+        if (!Array.isArray(tokens) || !tokens.length) return;
         const uniqueTokens = [...new Set(tokens)].filter(Boolean).slice(0, 500);
         if (!uniqueTokens.length) return;
         const response = await firebaseMessaging.sendEachForMulticast({
@@ -200,6 +203,10 @@ const vaccinationRouter = createVaccinationRouter({
                 }
             }
         });
+
+        if (response.successCount === 0) {
+            throw new Error("Firebase could not deliver the notification to any registered device.");
+        }
 
         // Remove expired Firebase registrations so future sends target active devices only.
         const invalidTokens = uniqueTokens.filter((deviceToken, index) => {

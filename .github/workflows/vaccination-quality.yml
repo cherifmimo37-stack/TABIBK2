@@ -10,9 +10,6 @@ on:
       - "tests/vaccination*.test.js"
       - "package.json"
       - ".github/workflows/vaccination-quality.yml"
-  push:
-    branches: [feature/vaccination-professional-upgrade]
-
 jobs:
   vaccination-tests:
     runs-on: ubuntu-latest

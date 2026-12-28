@@ -194,7 +194,7 @@ const vaccinationRouter = createVaccinationRouter({
             android: {
                 priority: "high",
                 notification: {
-                    channelId: "tabibk_notifications_v2",
+                    channelId: (data.type === "vaccination_reminder_24h" || data.type === "vaccination_reminder_1h") ? "tabibk_patient_reminders_v1" : "tabibk_notifications_v2",
                     sound: "tabibk_notification",
                     visibility: "public"
                 }
@@ -9460,6 +9460,16 @@ async function startServer() {
             processPatientReminders,
             60 * 1000
         );
+
+        // Durable vaccination reminders are retried after restarts and transient FCM failures.
+        vaccinationRouter.processDueReminders().catch(error =>
+            console.error("Vaccination reminder worker failed:", error.message)
+        );
+        setInterval(() => {
+            vaccinationRouter.processDueReminders().catch(error =>
+                console.error("Vaccination reminder worker failed:", error.message)
+            );
+        }, 60 * 1000);
 
         // Clean expired doctor sessions hourly
         setInterval(

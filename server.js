@@ -179,7 +179,10 @@ const vaccinationRouter = createVaccinationRouter({
     adminKey: ADMIN_KEY,
     wilayas: WILAYAS_DATA,
     sendPush: async (tokens, notification, data = {}) => {
-        if (!firebaseMessaging || !Array.isArray(tokens) || !tokens.length) return;
+        if (!firebaseMessaging) {
+            throw new Error("Firebase Admin is not initialized; push notification was not sent.");
+        }
+        if (!Array.isArray(tokens) || !tokens.length) return;
         const uniqueTokens = [...new Set(tokens)].filter(Boolean).slice(0, 500);
         if (!uniqueTokens.length) return;
         const response = await firebaseMessaging.sendEachForMulticast({
@@ -194,12 +197,16 @@ const vaccinationRouter = createVaccinationRouter({
             android: {
                 priority: "high",
                 notification: {
-                    channelId: "tabibk_notifications_v2",
+                    channelId: (data.type === "vaccination_reminder_24h" || data.type === "vaccination_reminder_1h") ? "tabibk_patient_reminders_v1" : "tabibk_notifications_v2",
                     sound: "tabibk_notification",
                     visibility: "public"
                 }
             }
         });
+
+        if (response.successCount === 0) {
+            throw new Error("Firebase could not deliver the notification to any registered device.");
+        }
 
         // Remove expired Firebase registrations so future sends target active devices only.
         const invalidTokens = uniqueTokens.filter((deviceToken, index) => {
@@ -9460,6 +9467,16 @@ async function startServer() {
             processPatientReminders,
             60 * 1000
         );
+
+        // Durable vaccination reminders are retried after restarts and transient FCM failures.
+        vaccinationRouter.processDueReminders().catch(error =>
+            console.error("Vaccination reminder worker failed:", error.message)
+        );
+        setInterval(() => {
+            vaccinationRouter.processDueReminders().catch(error =>
+                console.error("Vaccination reminder worker failed:", error.message)
+            );
+        }, 60 * 1000);
 
         // Clean expired doctor sessions hourly
         setInterval(

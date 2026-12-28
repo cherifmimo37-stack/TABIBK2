@@ -4,7 +4,9 @@
   "description": "TABIBK - نظام حجز المواعيد الطبية",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test tests/vaccination-ui.test.js",
+    "test:integration": "node --test tests/vaccination.integration.test.js"
   },
   "dependencies": {
     "express": "^5.1.0",

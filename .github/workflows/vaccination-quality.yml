@@ -1,0 +1,43 @@
+name: Vaccination Quality Checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "vaccination.js"
+      - "public/health-center.html"
+      - "android/app/src/main/java/com/tabibk/app/FirebaseMessagingService.kt"
+      - "tests/vaccination*.test.js"
+      - "package.json"
+      - ".github/workflows/vaccination-quality.yml"
+jobs:
+  vaccination-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: vaccination_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d vaccination_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      NODE_ENV: test
+      VACCINATION_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/vaccination_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm install --no-package-lock
+      - name: Run UI and JavaScript regression tests
+        run: npm test
+      - name: Run PostgreSQL integration tests
+        run: npm run test:integration

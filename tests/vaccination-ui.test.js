@@ -16,6 +16,18 @@ test("vaccination directory has one shared patient booking form and valid inline
   assert.match(html,/linear-gradient\(112deg,#246fca 0%,#359fe0 53%,#55c5ce 100%\)/,"Vaccination hero must use the bright blue child-friendly gradient");
   assert.match(html,/window\.setTabibkAndroidFcmToken/,"Android FCM token bridge must be available");
   assert.match(html,/booking_number/,"The parent confirmation must show the sequential booking number");
+  assert.match(html,/متابعة حجوزاتي/,"Parents must have a private booking tracking area");
+  assert.match(html,/TRACKING_KEY/,"Parent tracking credentials must be saved locally for later lookup");
+  assert.match(html,/public\/bookings\/track/,"Parent tracking must use the protected booking token endpoint");
+  assert.match(html,/refreshFacilityDashboard/,"Facility dashboard must refresh while visible");
+  assert.match(html,/remaining_capacity/,"Public vaccination schedules must show remaining seats");
+  assert.match(html,/الحصة القادمة ممتلئة/,"Full sessions must explain automatic next-session selection");
+
+  assert.match(html,/public\/facility\/device-token/,"New institutions must register a device for approval status notifications");
+  const messaging=fs.readFileSync("android/app/src/main/java/com/tabibk/app/FirebaseMessagingService.kt","utf8");
+  assert.match(messaging,/vaccination_reminder_24h/,"Android must recognize vaccination reminder pushes");
+  assert.match(messaging,/vaccination_reminder_1h/,"Android must recognize the one-hour vaccination reminder");
+
   assert.match(html,/id="browseTab"[^>]*>🔎 البحث عن مؤسسة/,"Search must be the first primary action");
   assert.match(html,/id="registerTab"[^>]*>🏥 تسجيل مؤسسة جديدة/,"Facility registration must be the second action");
   assert.match(html,/id="loginTab"[^>]*>🔐 دخول المؤسسة/,"Facility login must be the third action");

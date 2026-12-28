@@ -68,7 +68,7 @@ function createVaccinationRouter({pool,adminKey,wilayas,sendPush}){
    await c.query("COMMIT");return sent;
   }catch(error){await c.query("ROLLBACK").catch(()=>{});throw error;}finally{c.release();}
  };
- 
+
  router.post("/register",async(req,res,next)=>{
  const b=req.body||{},name=clean(b.name),type=clean(b.type,100),wc=clean(b.wilayaCode,10),mun=clean(b.municipality,120),addr=clean(b.address,300),pPhone=phone(b.publicPhone),pEmail=clean(b.publicEmail,180).toLowerCase(),responsible=clean(b.responsibleName,150),role=clean(b.responsibleRole,120),tel=phone(b.phone),mail=clean(b.email,180).toLowerCase(),pass=String(b.password||"");
  const w=wilayas.find(x=>String(x.code)===wc),communes=(w?.communes||[]).map(x=>typeof x==="string"?x:x.name);

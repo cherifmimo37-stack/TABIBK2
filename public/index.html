@@ -1173,6 +1173,19 @@ body::after{
 
 }
 
+
+/* تحسينات الوصول والهواتف الصغيرة */
+.admin-btn:focus-visible,.login-card:focus-visible,.enter-btn:focus-visible{outline:3px solid #f2d778;outline-offset:4px;}
+@media(max-width:480px){
+ .page{padding-left:12px;padding-right:12px;}
+ .cards{grid-template-columns:minmax(0,1fr);max-width:380px;gap:12px;}
+ .login-card{min-height:0;padding:16px 14px;}
+ .avatar-wrap{width:116px;height:116px;margin-bottom:10px;}
+ .card-description{min-height:0;font-size:11px;margin-bottom:12px;}
+ .enter-btn{min-height:48px;height:auto;padding:11px 12px;font-size:13px;}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important;}}
+
 </style>
 
 </head>
@@ -1265,7 +1278,7 @@ body::after{
                 "
             >
 
-            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-dot" aria-hidden="true" aria-hidden="true"></span>
 
         </div>
 
@@ -1398,7 +1411,7 @@ function adminLogin(){
 
 }
 
-</script>
+document.querySelectorAll('.login-card[role="button"]').forEach(function(card){\n card.addEventListener('keydown',function(event){\n  if(event.target!==card)return;\n  if(event.key==='Enter'||event.key===' '){event.preventDefault();card.click();}\n });\n});\n\n</script>
 
 </body>
 

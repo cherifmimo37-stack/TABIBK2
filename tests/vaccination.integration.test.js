@@ -13,9 +13,11 @@ test("vaccination registration, approval, persistent sessions and booking safegu
   const adminKey="vaccination-integration-admin-key";
   const servers=[];
   const pushEvents=[];
+  const routers=[];
   const start=async()=>{
     const router=createVaccinationRouter({pool,adminKey,wilayas,sendPush:async(tokens,notification,data)=>{pushEvents.push({tokens,notification,data});}});
     await router.initialize();
+    routers.push(router);
     const app=express();
     app.use(express.json({limit:"3mb"}));
     app.use("/api/vaccination",router);
@@ -90,6 +92,16 @@ const registration={
     assert.equal(first.data.booking.booking_number,1,"First booking at a facility must be numbered 1");
     assert.equal(pushEvents.length,1,"New booking must notify the facility");
     assert.equal(pushEvents[0].data.type,"vaccination_booking_new");
+    const reminderJobs=await pool.query("SELECT reminder_type,status FROM vaccination_reminder_jobs WHERE booking_id=$1 ORDER BY reminder_type",[first.data.booking.id]);
+    assert.equal(reminderJobs.rowCount,2,"Each booking must schedule both 24-hour and 1-hour reminders");
+    assert.deepEqual(reminderJobs.rows.map(x=>x.reminder_type),["1h","24h"]);
+    await pool.query("UPDATE vaccination_reminder_jobs SET due_at=NOW() WHERE booking_id=$1 AND reminder_type='24h'",[first.data.booking.id]);
+    await routers[0].processDueReminders();
+    assert.equal(pushEvents.length,2,"Due vaccination reminder must be sent by the durable worker");
+    assert.equal(pushEvents[1].data.type,"vaccination_reminder_24h");
+    const sentReminder=await pool.query("SELECT status,sent_at FROM vaccination_reminder_jobs WHERE booking_id=$1 AND reminder_type='24h'",[first.data.booking.id]);
+    assert.equal(sentReminder.rows[0].status,"sent");
+    assert.ok(sentReminder.rows[0].sent_at,"Successfully delivered reminders must be marked sent");
     assert.equal(new Date(String(first.data.booking.appointment_date).slice(0,10)+"T12:00:00Z").getUTCDay(),expectedWeekday,"Assigned date must match the selected session weekday");
     const duplicate=await request(base,"/api/vaccination/public/bookings",{method:"POST",body:bookingBody});
     assert.equal(duplicate.response.status,409,"Duplicate active booking must be rejected");
@@ -100,12 +112,12 @@ const registration={
     assert.equal(overCapacity.response.status,409,"Capacity must not be exceeded");
     const confirmed=await request(base,"/api/vaccination/facility/bookings/"+second.data.booking.id,{method:"PATCH",headers:auth,body:{status:"confirmed"}});
     assert.equal(confirmed.response.status,200,JSON.stringify(confirmed.data));
-    assert.equal(pushEvents.length,3,"Each new booking must notify the facility and the status change must notify the parent");
-    assert.equal(pushEvents[2].data.type,"vaccination_booking_status");
+    assert.equal(pushEvents.length,4,"New bookings and a status change must notify the correct devices");
+    assert.equal(pushEvents[3].data.type,"vaccination_booking_status");
     const repeatedConfirmation=await request(base,"/api/vaccination/facility/bookings/"+second.data.booking.id,{method:"PATCH",headers:auth,body:{status:"confirmed"}});
     assert.equal(repeatedConfirmation.response.status,200);
     assert.equal(repeatedConfirmation.data.unchanged,true,"Repeated status updates should be idempotent");
-    assert.equal(pushEvents.length,3,"Repeating the same status must not send a duplicate notification");
+    assert.equal(pushEvents.length,4,"Repeating the same status must not send a duplicate notification");
     const completed=await request(base,"/api/vaccination/facility/bookings/"+second.data.booking.id,{method:"PATCH",headers:auth,body:{status:"completed"}});
     assert.equal(completed.response.status,200,"Confirmed bookings can be marked completed");
     const reopenCompleted=await request(base,"/api/vaccination/facility/bookings/"+second.data.booking.id,{method:"PATCH",headers:auth,body:{status:"confirmed"}});
@@ -114,7 +126,7 @@ const registration={
     assert.equal(cancelled.response.status,200,"Pending bookings can be cancelled");
     const reopenCancelled=await request(base,"/api/vaccination/facility/bookings/"+first.data.booking.id,{method:"PATCH",headers:auth,body:{status:"confirmed"}});
     assert.equal(reopenCancelled.response.status,409,"Cancelled bookings cannot be reopened");
-    assert.equal(pushEvents.length,4,"Only the completed booking with an active parent token receives a status push");
+    assert.equal(pushEvents.length,5,"Only the completed booking with an active parent token receives a status push");
     const paused=await request(base,"/api/vaccination/facility/schedules/"+scheduleId,{method:"PATCH",headers:auth,body:{active:false}});
     assert.equal(paused.response.status,200);
     const hiddenSchedules=await request(base,"/api/vaccination/public/facilities/"+facility.id+"/schedules");

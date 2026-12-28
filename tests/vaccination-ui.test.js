@@ -20,6 +20,9 @@ test("vaccination directory has one shared patient booking form and valid inline
   assert.match(html,/TRACKING_KEY/,"Parent tracking credentials must be saved locally for later lookup");
   assert.match(html,/public\/bookings\/track/,"Parent tracking must use the protected booking token endpoint");
   assert.match(html,/refreshFacilityDashboard/,"Facility dashboard must refresh while visible");
+  assert.match(html,/remaining_capacity/,"Public vaccination schedules must show remaining seats");
+  assert.match(html,/الحصة القادمة ممتلئة/,"Full sessions must explain automatic next-session selection");
+
   assert.match(html,/public\/facility\/device-token/,"New institutions must register a device for approval status notifications");
   const messaging=fs.readFileSync("android/app/src/main/java/com/tabibk/app/FirebaseMessagingService.kt","utf8");
   assert.match(messaging,/vaccination_reminder_24h/,"Android must recognize vaccination reminder pushes");

@@ -21,7 +21,9 @@ test("vaccination directory has one shared patient booking form and valid inline
   assert.match(html,/public\/bookings\/track/,"Parent tracking must use the protected booking token endpoint");
   assert.match(html,/refreshFacilityDashboard/,"Facility dashboard must refresh while visible");
   assert.match(html,/public\/facility\/device-token/,"New institutions must register a device for approval status notifications");
-  assert.match(html,/vaccination_reminder_24h/,"Android must recognize vaccination reminder pushes");
+  const messaging=fs.readFileSync("android/app/src/main/java/com/tabibk/app/FirebaseMessagingService.kt","utf8");
+  assert.match(messaging,/vaccination_reminder_24h/,"Android must recognize vaccination reminder pushes");
+  assert.match(messaging,/vaccination_reminder_1h/,"Android must recognize the one-hour vaccination reminder");
 
   assert.match(html,/id="browseTab"[^>]*>🔎 البحث عن مؤسسة/,"Search must be the first primary action");
   assert.match(html,/id="registerTab"[^>]*>🏥 تسجيل مؤسسة جديدة/,"Facility registration must be the second action");

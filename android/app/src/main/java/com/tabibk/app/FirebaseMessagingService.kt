@@ -50,7 +50,9 @@ class FirebaseMessagingService : FirebaseMessagingService() {
 
     val isPatientReminder =
     remoteMessage.data["type"] == "reminder_24h" ||
-    remoteMessage.data["type"] == "reminder_1h"
+    remoteMessage.data["type"] == "reminder_1h" ||
+    remoteMessage.data["type"] == "vaccination_reminder_24h" ||
+    remoteMessage.data["type"] == "vaccination_reminder_1h"
 
     val channelId = if (isPatientReminder) {
         PATIENT_CHANNEL_ID

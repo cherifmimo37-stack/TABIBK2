@@ -112,8 +112,13 @@ const registration={
     const second=await request(base,"/api/vaccination/public/bookings",{method:"POST",body:{...bookingBody,patientPhone:"0552222222",childName:"طفل ثان"}});
     assert.equal(second.response.status,201,JSON.stringify(second.data));
     assert.equal(second.data.booking.booking_number,2,"Second booking at the same facility must be numbered 2");
+    const fullSchedule=await request(base,"/api/vaccination/public/facilities/"+facility.id+"/schedules");
+    assert.equal(fullSchedule.data.schedules[0].remaining_capacity,0,"Public schedule cards must show zero seats when the next session is full");
     const overCapacity=await request(base,"/api/vaccination/public/bookings",{method:"POST",body:{...bookingBody,patientPhone:"0553333333",childName:"طفل ثالث"}});
-    assert.equal(overCapacity.response.status,409,"Capacity must not be exceeded");
+    assert.equal(overCapacity.response.status,201,"When a session is full, the booking should move to the next available weekly session");
+    const nextWeek=new Date(String(first.data.booking.appointment_date).slice(0,10)+"T12:00:00Z");
+    nextWeek.setUTCDate(nextWeek.getUTCDate()+7);
+    assert.equal(String(overCapacity.data.booking.appointment_date).slice(0,10),nextWeek.toISOString().slice(0,10),"Full capacity must move the booking forward by one week");
     const confirmed=await request(base,"/api/vaccination/facility/bookings/"+second.data.booking.id,{method:"PATCH",headers:auth,body:{status:"confirmed"}});
     assert.equal(confirmed.response.status,200,JSON.stringify(confirmed.data));
     assert.equal(pushEvents.length,5,"New bookings and a status change must notify the correct devices");

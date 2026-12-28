@@ -77,7 +77,7 @@ const registration={
     const auth={authorization:"Bearer "+token};
     const facilityDevice=await request(base,"/api/vaccination/facility/device-token",{method:"POST",headers:auth,body:{token:"facility-fcm-token-01234567890123456789"}});
     assert.equal(facilityDevice.response.status,200);
-    const weekday=2;
+    const weekday=4;
     const schedule=await request(base,"/api/vaccination/facility/schedules",{method:"POST",headers:auth,body:{vaccineName:"تلقيح تجريبي",ageGroup:"الأطفال",weekday,startTime:"09:00",endTime:"10:00",capacity:2,notes:"اختبار"}});
     assert.equal(schedule.response.status,201,JSON.stringify(schedule.data));
     const scheduleId=schedule.data.schedule.id;
